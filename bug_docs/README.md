@@ -8,9 +8,9 @@ The following checks were executed against the repository during this analysis:
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Frontend TypeScript & Vite build | `cd frontend; npm run build` | Passed (`tsc -b && vite build`) |
-| Frontend linter | `cd frontend; npm run lint` | Passed with 62 warnings, 0 errors (`oxlint`) |
-| Backend module import | `backend\venv\Scripts\python.exe -c "import backend.app.main; print('Backend import OK')"` | Passed |
+| Frontend TypeScript & Vite build | `cd frontend && npm run build` | Passed (`tsc -b && vite build`) |
+| Frontend linter | `cd frontend && npm run lint` | Passed with 62 warnings, 0 errors (`oxlint`) |
+| Backend module import | `python -c "import backend.app.main; print('Backend import OK')"` | Passed |
 | Curriculum data integrity | Python check on `backend/app/data/curriculum_311.json` | 311 challenges, 311 unique IDs, 0 missing tests, 0 missing `solution_code`, 0 `fill_blanks` with `starter == solution` |
 
 ## Bug Inventory Summary
