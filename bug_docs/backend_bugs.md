@@ -4,7 +4,7 @@
 
 ## BUG-BE-01: Plaintext API Key Returned by `GET /api/config/llm` Despite Masking Logic
 - **Severity:** High (Security)
-- **Location:** [llm.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/api/llm.py#L24-L42)
+- **Location:** [RenderLab/backend/app/api/llm.py](../backend/app/api/llm.py#L24-L42)
 - **Description:**
   In `get_llm_configuration()`, `masked_key` is computed on lines 29–34 (`api_key[:4] + "..." + api_key[-4:]` or `"********"`), but line 40 returns `api_key=api_key` (the raw unmasked secret) instead of `masked_key`. `masked_key` is dead code, and the stored cloud API key is exposed in plaintext over HTTP.
 - **Impact:** Any client or browser extension/network inspector calling `GET /api/config/llm` receives the full secret API key.
@@ -14,7 +14,7 @@
 
 ## BUG-BE-02: Gemini API Key Passed in URL Query String
 - **Severity:** High (Security)
-- **Location:** [llm_service.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/services/llm_service.py#L241)
+- **Location:** [RenderLab/backend/app/services/llm_service.py](../backend/app/services/llm_service.py#L241)
 - **Description:**
   `LLMService.chat_completion()` constructs the Gemini endpoint as:
   ```python
@@ -27,7 +27,7 @@
 
 ## BUG-BE-03: Client-Trusted Test Evaluation Allows Arbitrary Pass Spoofing & Partial Test Bypass
 - **Severity:** High (Integrity / Logic)
-- **Location:** [submissions.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/api/submissions.py#L39-L59)
+- **Location:** [RenderLab/backend/app/api/submissions.py](../backend/app/api/submissions.py#L39-L59)
 - **Description:**
   `submit_solution()` trusts `payload.results_override` verbatim without checking that the submitted `test_id`s match `ch.test_cases` or that all tests were evaluated:
   ```python
@@ -45,8 +45,8 @@
 ## BUG-BE-04: Silent Exception Swallowing in `LLMService.generate_challenge_prompt` Masks LLM Failures
 - **Severity:** Medium (Reliability / Error Handling)
 - **Location:**
-  - [llm_service.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/services/llm_service.py#L484-L510)
-  - [challenges.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/api/challenges.py#L179-L192)
+  - [RenderLab/backend/app/services/llm_service.py](../backend/app/services/llm_service.py#L484-L510)
+  - [RenderLab/backend/app/api/challenges.py](../backend/app/api/challenges.py#L179-L192)
 - **Description:**
   `challenges.py` wraps `await LLMService.generate_challenge_prompt(...)` in a `try/except` block intended to return HTTP 500 with a clear error message if the active LLM fails. However, `generate_challenge_prompt()` catches all `json.JSONDecodeError` and `Exception` errors internally (lines 496–510) and silently returns a hardcoded fallback challenge instead of raising.
 - **Impact:** Users with a misconfigured API key, invalid model name, or broken endpoint receive a generic fallback challenge with no indication that their LLM call failed.
@@ -56,7 +56,7 @@
 
 ## BUG-BE-05: `custom` Provider Fails With Invalid Relative URL When `base_url` Is Empty
 - **Severity:** Medium (Runtime Error)
-- **Location:** [llm_service.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/services/llm_service.py#L282-L283)
+- **Location:** [RenderLab/backend/app/services/llm_service.py](../backend/app/services/llm_service.py#L282-L283)
 - **Description:**
   For `provider == "custom"`, `chat_completion()` builds:
   ```python
@@ -70,7 +70,7 @@
 
 ## BUG-BE-06: Fragile Substring Matching in Ollama Auto-Fallback Model Selection
 - **Severity:** Medium (Logic)
-- **Location:** [llm_service.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/services/llm_service.py#L204-L210)
+- **Location:** [RenderLab/backend/app/services/llm_service.py](../backend/app/services/llm_service.py#L204-L210)
 - **Description:**
   On a 404 from Ollama, `chat_completion()` attempts to pick an installed model using:
   ```python
@@ -84,7 +84,7 @@
 
 ## BUG-BE-07: Partial Curriculum Sync Leaves CSS, JS, and Tests Out of Sync on Existing Databases
 - **Severity:** Medium (Data Integrity)
-- **Location:** [seed_data.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/seed_data.py#L611-L620)
+- **Location:** [RenderLab/backend/app/seed_data.py](../backend/app/seed_data.py#L611-L620)
 - **Description:**
   When `seed_database()` finds an existing challenge whose `starter_html` changed in `curriculum_311.json`, it updates only `starter_html`, `solution_html`, `title`, `description`, `requirements`, and `hints`. It does **not** update `starter_css`, `starter_js`, `solution_css`, `solution_js`, `difficulty`, `mode`, `topics`, or `test_cases`.
 - **Impact:** Existing SQLite databases end up with updated HTML paired with stale CSS, JS, and test assertions.
@@ -94,7 +94,7 @@
 
 ## BUG-BE-08: `progress.py` Counts Unapproved Challenges in `solved_count` and `completion_rate`
 - **Severity:** Medium (Logic)
-- **Location:** [progress.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/api/progress.py#L14-L28)
+- **Location:** [RenderLab/backend/app/api/progress.py](../backend/app/api/progress.py#L14-L28)
 - **Description:**
   `easy_solved`, `medium_solved`, and `hard_solved` filter `solved_challenge_ids` by `cid in challenge_map` (which only includes `is_approved == True`), but `solved_count = len(solved_challenge_ids)` does not filter by `challenge_map`.
 - **Impact:** If any challenge has `is_approved=False` and has a passing attempt, `solved_count` can exceed `total_challenges` and `completion_rate` can exceed `100%`.
@@ -104,7 +104,7 @@
 
 ## BUG-BE-09: `ChallengeValidator` Drops `"custom"` Test Type and Skips Security Check on `solution_code`
 - **Severity:** Low (Validation)
-- **Location:** [challenge_validator.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/services/challenge_validator.py#L201-L212) and [lines 278-288](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/services/challenge_validator.py#L278-L288)
+- **Location:** [RenderLab/backend/app/services/challenge_validator.py](../backend/app/services/challenge_validator.py#L201-L212) and [lines 278-288](../backend/app/services/challenge_validator.py#L278-L288)
 - **Description:**
   1. `validate_challenge_payload()` maps `"dom"`, `"css"`, `"javascript"`, and `"event"`, but any `"custom"` `test_type` falls into `else: clean_tt = "dom"`, contradicting the schema/prompt that advertises `"custom"`.
   2. The `DISALLOWED_KEYWORDS` security scan on lines 278–288 checks `starter_code` and `tests`, but omits `solution_code`, which is rendered directly in `ExpectedOutputPreview.tsx`.
@@ -114,7 +114,7 @@
 
 ## BUG-BE-10: N+1 Queries and Full Table Scan in `list_challenges`
 - **Severity:** Low (Performance)
-- **Location:** [challenges.py](file:///K:/Projects/tezos%20-%20RenderLab/RenderLab/backend/app/api/challenges.py#L41-L70)
+- **Location:** [RenderLab/backend/app/api/challenges.py](../backend/app/api/challenges.py#L41-L70)
 - **Description:**
   `list_challenges()` loads every passed `AttemptModel` row into Python and triggers lazy-loading of `ch.test_cases` for each of the 311 challenges inside the loop (311+ SQL queries per request).
 - **Recommended Fix:** Use `selectinload(ChallengeModel.test_cases)` or a SQL `COUNT` / `GROUP BY` subquery for `tests_count` and `solved_ids`.
