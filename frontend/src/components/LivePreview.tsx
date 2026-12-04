@@ -87,13 +87,25 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(
 </html>`;
     };
 
-    // Update iframe content
-    const refreshIframe = () => {
-      if (iframeRef.current) {
-        iframeRef.current.srcdoc = generatePreviewDoc();
-      }
+    // Update iframe content and wait until the latest document loads
+const refreshIframe = (): Promise<void> => {
+  return new Promise((resolve) => {
+    const iframe = iframeRef.current;
+
+    if (!iframe) {
+      resolve();
+      return;
+    }
+
+    const handleLoad = () => {
+      iframe.removeEventListener('load', handleLoad);
+      resolve();
     };
 
+    iframe.addEventListener('load', handleLoad);
+    iframe.srcdoc = generatePreviewDoc();
+  });
+};
     useEffect(() => {
       refreshIframe();
     }, [runTrigger]);
@@ -121,7 +133,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(
         if (!iframe || !iframe.contentWindow) {
           return [];
         }
-
+       await refreshIframe();
         let win: any;
         let doc: any;
         try {
