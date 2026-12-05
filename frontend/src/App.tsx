@@ -5,6 +5,8 @@ import { ChallengeBrowser } from './components/ChallengeBrowser';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { LLMSettingsModal } from './components/LLMSettingsModal';
 import { ChallengeGeneratorModal } from './components/ChallengeGeneratorModal';
+import { LandingPage } from './components/LandingPage';
+import { NavTab } from './components/Header';
 import {
   Challenge,
   ChallengeListItem,
@@ -13,15 +15,18 @@ import {
 } from './types';
 import { api } from './services/api';
 import { Loader2 } from 'lucide-react';
+import { useTheme } from './context/ThemeContext';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'workspace' | 'browser' | 'progress'>('workspace');
+  const { theme } = useTheme();
+  const [activeTab, setActiveTab] = useState<NavTab>('landing');
   const [challenges, setChallenges] = useState<ChallengeListItem[]>([]);
   const [currentChallenge, setCurrentChallenge] = useState<Challenge | null>(null);
   const [llmConfig, setLlmConfig] = useState<LLMConfig | null>(null);
   const [progress, setProgress] = useState<UserProgress | null>(null);
 
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [challengeLoading, setChallengeLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isGeneratorOpen, setIsGeneratorOpen] = useState(false);
 
@@ -31,7 +36,7 @@ export const App: React.FC = () => {
   }, []);
 
   const loadInitialData = async () => {
-    setLoading(true);
+    setInitialLoading(true);
     try {
       const [chList, cfg, prog] = await Promise.all([
         api.getChallenges(),
@@ -51,12 +56,12 @@ export const App: React.FC = () => {
     } catch (err) {
       console.error('Failed to load initial data:', err);
     } finally {
-      setLoading(false);
+      setInitialLoading(false);
     }
   };
 
   const handleSelectChallenge = async (id: string) => {
-    setLoading(true);
+    setChallengeLoading(true);
     try {
       const ch = await api.getChallenge(id);
       setCurrentChallenge(ch);
@@ -64,7 +69,7 @@ export const App: React.FC = () => {
     } catch (err) {
       alert('Could not load challenge');
     } finally {
-      setLoading(false);
+      setChallengeLoading(false);
     }
   };
 
@@ -111,7 +116,19 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0f17] text-slate-100 flex flex-col font-sans selection:bg-emerald-500/30 selection:text-emerald-300">
+    <div
+      className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
+        theme === 'mario-overworld'
+          ? 'bg-[#5c94fc] text-slate-900 selection:bg-[#fcd800] selection:text-black'
+          : theme === 'mario-underground'
+          ? 'bg-[#0b0f20] text-white selection:bg-[#2038ec] selection:text-white'
+          : theme === 'mario-castle'
+          ? 'bg-[#120404] text-[#fed7aa] selection:bg-[#d82800] selection:text-white'
+          : theme === 'light'
+          ? 'bg-[#f8fafc] text-slate-900 selection:bg-emerald-500/30 selection:text-emerald-700'
+          : 'bg-[#0b0f17] text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-300'
+      }`}
+    >
       {/* Top Header */}
       <Header
         activeTab={activeTab}
@@ -124,18 +141,29 @@ export const App: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-h-0">
-        {loading && !currentChallenge ? (
+        {initialLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center space-y-3">
             <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-            <p className="text-xs text-slate-400">Loading DevForge Practice Suite...</p>
+            <p className="text-xs text-slate-400">Loading RenderLab Practice Suite...</p>
           </div>
         ) : (
           <>
+            {activeTab === 'landing' && (
+              <LandingPage
+                onStartPracticing={() => setActiveTab('workspace')}
+                onExploreChallenges={() => setActiveTab('browser')}
+                onOpenGenerator={() => setIsGeneratorOpen(true)}
+                onSelectChallenge={handleSelectChallenge}
+                challenges={challenges}
+              />
+            )}
+
             {activeTab === 'workspace' && currentChallenge && (
               <Workspace
                 challenge={currentChallenge}
                 onChallengeSolved={handleChallengeSolved}
                 llmConfig={llmConfig}
+                loading={challengeLoading}
               />
             )}
 
