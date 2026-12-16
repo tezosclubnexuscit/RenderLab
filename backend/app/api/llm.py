@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from ..models.database import get_db, ChallengeModel
 from ..schemas.challenge import (
     LLMConfigSchema,
+    LLMConfigResponse,
     TestConnectionRequest,
     AIHintRequest,
     AIHintResponse,
@@ -21,31 +22,25 @@ from ..services.llm_service import (
 router = APIRouter(prefix="/api", tags=["llm"])
 
 
-@router.get("/config/llm", response_model=LLMConfigSchema)
-def get_llm_configuration():
-    cfg = get_current_llm_config()
-    # Mask API key partially for safety in UI display
-    api_key = cfg.get("api_key", "")
-    masked_key = ""
-    if api_key:
-        if len(api_key) > 8:
-            masked_key = api_key[:4] + "..." + api_key[-4:]
-        else:
-            masked_key = "********"
-
-    return LLMConfigSchema(
+def public_llm_config(cfg):
+    return LLMConfigResponse(
         provider=cfg.get("provider", "ollama"),
         base_url=cfg.get("base_url", "http://localhost:11434"),
         model=cfg.get("model", "deepseek-coder:6.7b"),
-        api_key=api_key,  # Full key so user can see or update
+        has_api_key=bool(cfg.get("api_key")),
         temperature=cfg.get("temperature", 0.3),
     )
 
 
-@router.put("/config/llm", response_model=LLMConfigSchema)
+@router.get("/config/llm", response_model=LLMConfigResponse)
+def get_llm_configuration():
+    return public_llm_config(get_current_llm_config())
+
+
+@router.put("/config/llm", response_model=LLMConfigResponse)
 def update_llm_configuration(payload: LLMConfigSchema):
-    updated = update_current_llm_config(payload.model_dump())
-    return LLMConfigSchema(**updated)
+    updated = update_current_llm_config(payload.model_dump(exclude_unset=True))
+    return public_llm_config(updated)
 
 
 @router.post("/llm/test-connection")
@@ -53,7 +48,7 @@ async def test_llm_connection(payload: TestConnectionRequest):
     test_dict = {}
     if payload.provider:
         test_dict["provider"] = payload.provider
-    if payload.base_url:
+    if payload.base_url is not None:
         test_dict["base_url"] = payload.base_url
     if payload.model:
         test_dict["model"] = payload.model

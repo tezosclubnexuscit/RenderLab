@@ -45,6 +45,7 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
   const [baseUrl, setBaseUrl] = useState('http://localhost:11434');
   const [model, setModel] = useState('deepseek-coder:6.7b');
   const [apiKey, setApiKey] = useState('');
+  const [clearApiKey, setClearApiKey] = useState(false);
   const [temperature, setTemperature] = useState(0.3);
   const [showApiKey, setShowApiKey] = useState(false);
 
@@ -73,7 +74,9 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
       setProvider(currentConfig.provider);
       setBaseUrl(currentConfig.base_url || '');
       setModel(currentConfig.model || '');
-      setApiKey(currentConfig.api_key || '');
+      setApiKey('');
+      setClearApiKey(false);
+      setShowApiKey(false);
       setTemperature(currentConfig.temperature ?? 0.3);
 
       const isCloud = ['gemini', 'openai', 'groq', 'anthropic'].includes(currentConfig.provider);
@@ -152,6 +155,9 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
     marioSound.playPipe();
     setModeType(newMode);
     setTestResult(null);
+    setApiKey('');
+    setClearApiKey(false);
+    setShowApiKey(false);
     if (newMode === 'local') {
       setProvider('ollama');
       setBaseUrl('http://localhost:11434');
@@ -167,6 +173,11 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
     marioSound.playBlockBump();
     setProvider(p);
     setTestResult(null);
+    if (p !== provider) {
+      setApiKey('');
+      setClearApiKey(false);
+      setShowApiKey(false);
+    }
 
     if (p === 'ollama') {
       setBaseUrl('http://localhost:11434');
@@ -186,6 +197,10 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
     }
   };
 
+  const hasSavedKey = currentConfig?.has_api_key && currentConfig.provider === provider
+    && currentConfig.base_url.replace(/\/+$/, '') === baseUrl.replace(/\/+$/, '');
+  const keyUpdate = clearApiKey ? '' : (apiKey.trim() || undefined);
+
   const handleTestConnection = async () => {
     setTesting(true);
     setTestResult(null);
@@ -196,7 +211,7 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
         provider,
         base_url: baseUrl,
         model,
-        api_key: apiKey,
+        api_key: keyUpdate,
         temperature,
       });
       setTestResult(res);
@@ -226,7 +241,7 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
         provider,
         base_url: baseUrl,
         model,
-        api_key: apiKey,
+        api_key: keyUpdate,
         temperature,
       });
       onConfigSaved(updated);
@@ -716,7 +731,7 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
           </div>
 
           {/* API Key for Cloud */}
-          {modeType === 'cloud' && (
+          {(modeType === 'cloud' || provider === 'custom' || hasSavedKey) && (
             <div>
               <label
                 className={`block font-arcade text-[10px] mb-1 ${
@@ -729,8 +744,13 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
                 <input
                   type={showApiKey ? 'text' : 'password'}
                   value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="Paste cloud API key..."
+                  onChange={(e) => {
+                    setApiKey(e.target.value);
+                    setClearApiKey(false);
+                  }}
+                  placeholder={hasSavedKey && !clearApiKey
+                    ? 'Saved key (leave blank to keep)'
+                    : 'Paste API key...'}
                   className={`w-full border-2 px-3 py-1.5 text-xs font-mono focus:outline-none ${
                     isLight
                       ? 'bg-white border-black text-slate-950 font-bold focus:border-[#0050d0] placeholder-slate-400'
@@ -745,6 +765,18 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
                   {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {hasSavedKey && (
+                <button
+                  type="button"
+                  className="mt-2 text-xs underline"
+                  onClick={() => {
+                    setApiKey('');
+                    setClearApiKey(!clearApiKey);
+                  }}
+                >
+                  {clearApiKey ? 'Keep saved key' : 'Remove saved key on save'}
+                </button>
+              )}
             </div>
           )}
 
@@ -760,7 +792,12 @@ export const LLMSettingsModal: React.FC<LLMSettingsModalProps> = ({
             <input
               type="text"
               value={baseUrl}
-              onChange={(e) => setBaseUrl(e.target.value)}
+              onChange={(e) => {
+                setBaseUrl(e.target.value);
+                setApiKey('');
+                setClearApiKey(false);
+                setShowApiKey(false);
+              }}
               placeholder="e.g. http://localhost:11434"
               className={`w-full border-2 px-3 py-1.5 text-xs font-mono focus:outline-none ${
                 isLight
