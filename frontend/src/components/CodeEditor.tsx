@@ -1,10 +1,31 @@
 import React, { useState } from 'react';
-import Editor from '@monaco-editor/react';
+import MonacoEditor, { loader } from '@monaco-editor/react';
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
+import HtmlWorker from 'monaco-editor/language/html/html.worker.js?worker';
+import CssWorker from 'monaco-editor/language/css/css.worker.js?worker';
+import TypeScriptWorker from 'monaco-editor/language/typescript/ts.worker.js?worker';
 import { RotateCcw, Copy, Check, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { marioSound } from '../services/soundService';
 
 export type EditorTab = 'html' | 'css' | 'javascript';
+
+const Editor = React.lazy(async () => {
+  const monaco = await import('monaco-editor');
+  self.MonacoEnvironment = {
+    getWorker(_, language) {
+      switch (language) {
+        case 'html': return new HtmlWorker();
+        case 'css': return new CssWorker();
+        case 'javascript':
+        case 'typescript': return new TypeScriptWorker();
+        default: return new EditorWorker();
+      }
+    },
+  };
+  loader.config({ monaco });
+  return { default: MonacoEditor };
+});
 
 interface CodeEditorProps {
   html: string;
@@ -207,27 +228,29 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 
       {/* Monaco Editor Container */}
       <div className="flex-1 w-full relative">
-        <Editor
-          height="100%"
-          language={getLanguage(activeTab)}
-          value={getCurrentCode()}
-          theme={isLight ? 'vs' : 'vs-dark'}
-          onChange={(val) => onCodeChange(activeTab, val || '')}
-          options={{
-            fontSize: 13,
-            fontFamily: "'Fira Code', 'JetBrains Mono', Consolas, monospace",
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            wordWrap: 'on',
-            lineNumbers: 'on',
-            tabSize: 2,
-            automaticLayout: true,
-            padding: { top: 12, bottom: 12 },
-            cursorBlinking: 'smooth',
-            cursorSmoothCaretAnimation: 'on',
-            smoothScrolling: true,
-          }}
-        />
+        <React.Suspense fallback="Loading editor…">
+          <Editor
+            height="100%"
+            language={getLanguage(activeTab)}
+            value={getCurrentCode()}
+            theme={isLight ? 'vs' : 'vs-dark'}
+            onChange={(val) => onCodeChange(activeTab, val || '')}
+            options={{
+              fontSize: 13,
+              fontFamily: "'Fira Code', 'JetBrains Mono', Consolas, monospace",
+              minimap: { enabled: false },
+              scrollBeyondLastLine: false,
+              wordWrap: 'on',
+              lineNumbers: 'on',
+              tabSize: 2,
+              automaticLayout: true,
+              padding: { top: 12, bottom: 12 },
+              cursorBlinking: 'smooth',
+              cursorSmoothCaretAnimation: 'on',
+              smoothScrolling: true,
+            }}
+          />
+        </React.Suspense>
       </div>
     </div>
   );

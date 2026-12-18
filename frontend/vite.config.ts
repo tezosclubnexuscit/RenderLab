@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Monaco ships a vendored sanitizer. Use the audited npm copy in the editor bundle.
+  resolve: { alias: { './dompurify/dompurify.js': 'dompurify' } },
+  worker: { format: 'es' },
   plugins: [
     tailwindcss(),
     react(),
