@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -51,5 +51,5 @@ def health_check():
 
 
 @app.exception_handler(CredentialStorageError)
-async def credential_storage_error(request: Request, error: CredentialStorageError):
+async def credential_storage_error(_request, error: CredentialStorageError):
     return JSONResponse(status_code=503, content={"detail": str(error)})
