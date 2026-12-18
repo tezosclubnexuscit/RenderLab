@@ -121,6 +121,14 @@ def get_current_llm_config() -> Dict[str, Any]:
         db.close()
 
 
+def same_credential_target(current: Dict[str, Any], updated: Dict[str, Any]) -> bool:
+    """Do not forward a stored credential to a different provider or endpoint."""
+    return (
+        current.get("provider") == updated.get("provider")
+        and (current.get("base_url") or "").rstrip("/") == (updated.get("base_url") or "").rstrip("/")
+    )
+
+
 def update_current_llm_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
     db = SessionLocal()
     try:
@@ -129,14 +137,21 @@ def update_current_llm_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
             setting = LLMSettingModel(id=1)
             db.add(setting)
 
+        previous_target = {"provider": setting.provider, "base_url": setting.base_url}
         if "provider" in new_config and new_config["provider"]:
+            if setting.provider != new_config["provider"] and "base_url" not in new_config:
+                setting.base_url = "http://localhost:11434" if new_config["provider"] == "ollama" else ""
             setting.provider = new_config["provider"]
         if "base_url" in new_config and new_config["base_url"] is not None:
             setting.base_url = new_config["base_url"].rstrip("/")
         if "model" in new_config and new_config["model"]:
             setting.model = new_config["model"]
-        if "api_key" in new_config:
-            setting.api_key = new_config["api_key"]
+        if new_config.get("api_key") is not None:
+            setting.api_key = new_config["api_key"].strip()
+        elif not same_credential_target(previous_target, {
+            "provider": setting.provider, "base_url": setting.base_url
+        }):
+            setting.api_key = ""
         if "temperature" in new_config and new_config["temperature"] is not None:
             setting.temperature = float(new_config["temperature"])
 
@@ -238,7 +253,7 @@ class LLMService:
                 if not api_key:
                     raise ValueError("Gemini API Key is required. Please set it in AI Settings.")
 
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={api_key}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent"
                 
                 # Transform messages to Gemini contents format
                 gemini_contents = []
@@ -264,12 +279,17 @@ class LLMService:
                 if response_json:
                     gemini_body["generationConfig"]["responseMimeType"] = "application/json"
 
-                resp = await client.post(url, json=gemini_body)
+                if not api_key.isascii() or not api_key.isprintable():
+                    raise ValueError("Invalid Gemini API key format.")
+                try:
+                    resp = await client.post(url, json=gemini_body, headers={"x-goog-api-key": api_key})
+                except httpx.RequestError:
+                    raise ValueError("Gemini request failed. Check the network connection.") from None
                 resp.raise_for_status()
                 data = resp.json()
                 candidates = data.get("candidates", [])
                 if not candidates:
-                    raise ValueError(f"No response candidates returned by Gemini: {data}")
+                    raise ValueError("No response candidates returned by Gemini.")
                 parts = candidates[0].get("content", {}).get("parts", [])
                 return "".join([p.get("text", "") for p in parts])
 
@@ -342,7 +362,19 @@ class LLMService:
 
     @classmethod
     async def test_connection(cls, test_config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        cfg = test_config or get_current_llm_config()
+        saved = get_current_llm_config()
+        overrides = test_config or {}
+        cfg = {**saved, **overrides}
+        if cfg["provider"] != saved["provider"] and "base_url" not in overrides:
+            cfg["base_url"] = ""
+        # Never reuse a saved key for an explicitly different target.
+        if overrides.get("api_key") is None:
+            cfg["api_key"] = saved.get("api_key", "") if same_credential_target(saved, cfg) else ""
+        key = (cfg.get("api_key") or "").strip()
+
+        def redact(value: str) -> str:
+            return value.replace(key, "[redacted]") if key else value
+
         start_time = time.time()
         try:
             sample_messages = [
@@ -354,15 +386,15 @@ class LLMService:
             return {
                 "success": True,
                 "latency_ms": elapsed_ms,
-                "message": f"Successfully connected to {cfg.get('provider')} ({cfg.get('model')}) in {elapsed_ms}ms!",
-                "raw_response": response.strip(),
+                "message": redact(f"Successfully connected to {cfg.get('provider')} ({cfg.get('model')}) in {elapsed_ms}ms!"),
+                "raw_response": redact(response.strip()),
             }
         except Exception as e:
             elapsed_ms = round((time.time() - start_time) * 1000, 1)
             return {
                 "success": False,
                 "latency_ms": elapsed_ms,
-                "message": f"Failed to connect: {str(e)}",
+                "message": f"Failed to connect: {redact(str(e))}",
             }
 
     @classmethod

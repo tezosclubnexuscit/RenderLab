@@ -71,9 +71,11 @@ export interface LLMConfig {
   provider: LLMProvider;
   base_url: string;
   model: string;
-  api_key: string;
+  has_api_key: boolean;
   temperature: number;
 }
+
+export type LLMConfigUpdate = Omit<LLMConfig, 'has_api_key'> & { api_key?: string | null };
 
 export interface ConnectionTestResult {
   success: boolean;

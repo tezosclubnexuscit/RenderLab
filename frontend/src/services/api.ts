@@ -4,6 +4,7 @@ import {
   SubmissionResponse,
   SubmissionResultItem,
   LLMConfig,
+  LLMConfigUpdate,
   ConnectionTestResult,
   UserProgress,
 } from '../types';
@@ -100,7 +101,7 @@ export const api = {
     return res.json();
   },
 
-  async updateLLMConfig(config: LLMConfig): Promise<LLMConfig> {
+  async updateLLMConfig(config: LLMConfigUpdate): Promise<LLMConfig> {
     const res = await fetch(`${API_BASE}/config/llm`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -110,7 +111,7 @@ export const api = {
     return res.json();
   },
 
-  async testLLMConnection(testConfig?: Partial<LLMConfig>): Promise<ConnectionTestResult> {
+  async testLLMConnection(testConfig?: Partial<LLMConfigUpdate>): Promise<ConnectionTestResult> {
     const res = await fetch(`${API_BASE}/llm/test-connection`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
