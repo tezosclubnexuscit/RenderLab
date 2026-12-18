@@ -93,12 +93,21 @@ class GenerateChallengeRequest(BaseModel):
     custom_prompt: Optional[str] = None
 
 
-class LLMConfigSchema(BaseModel):
+class LLMConfigBase(BaseModel):
     provider: Literal["ollama", "gemini", "openai", "groq", "anthropic", "custom"] = "ollama"
     base_url: str = "http://localhost:11434"
     model: str = "deepseek-coder:6.7b"
-    api_key: Optional[str] = ""
     temperature: float = 0.3
+
+
+class LLMConfigSchema(LLMConfigBase):
+    # Omitted/null preserves an existing key for the same provider/endpoint;
+    # an explicit empty string clears it.
+    api_key: Optional[str] = None
+
+
+class LLMConfigResponse(LLMConfigBase):
+    has_api_key: bool = False
 
 
 class TestConnectionRequest(BaseModel):
