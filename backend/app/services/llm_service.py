@@ -11,6 +11,27 @@ from ..models.database import SessionLocal, LLMSettingModel
 _CURRICULUM_CACHE: Optional[List[Dict[str, Any]]] = None
 
 
+class LLMServiceError(ValueError):
+    """An LLM failure with a message safe to return to clients."""
+
+
+def safe_llm_error(error: Exception) -> str:
+    if isinstance(error, LLMServiceError):
+        return str(error)
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+        if status in (401, 403):
+            return f"LLM request was rejected (HTTP {status}). Check your credentials and permissions."
+        if status == 429:
+            return "LLM rate limit reached (HTTP 429). Try again later."
+        return f"LLM request failed (HTTP {status})."
+    if isinstance(error, httpx.TimeoutException):
+        return "LLM request timed out."
+    if isinstance(error, httpx.RequestError):
+        return "Could not connect to the LLM provider."
+    return "The LLM request could not be completed. Check your AI settings."
+
+
 def get_curriculum_challenges() -> List[Dict[str, Any]]:
     global _CURRICULUM_CACHE
     if _CURRICULUM_CACHE is None:
@@ -170,8 +191,24 @@ def update_current_llm_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
 
 
 class LLMService:
-    @staticmethod
+    @classmethod
     async def chat_completion(
+        cls,
+        messages: list,
+        config: Optional[Dict[str, Any]] = None,
+        max_tokens: int = 2500,
+        response_json: bool = False,
+    ) -> str:
+        try:
+            return await cls._chat_completion(messages, config, max_tokens, response_json)
+        except LLMServiceError:
+            raise
+        except Exception as error:
+            message = safe_llm_error(error)
+        raise LLMServiceError(message)
+
+    @staticmethod
+    async def _chat_completion(
         messages: list,
         config: Optional[Dict[str, Any]] = None,
         max_tokens: int = 2500,
@@ -205,9 +242,9 @@ class LLMService:
                 if resp.status_code == 404:
                     err_text = ""
                     try:
-                        err_text = resp.json().get("error", "")
-                    except Exception:
-                        err_text = resp.text
+                        err_text = str(resp.json().get("error", ""))
+                    except (ValueError, AttributeError):
+                        pass
 
                     # Auto-fallback: check if Ollama has another model installed (e.g. llama3.1:8b when llama3:8b was requested)
                     try:
@@ -232,16 +269,9 @@ class LLMService:
                         pass
 
                     if "not found" in err_text.lower():
-                        raise ValueError(f"Model '{model}' is not installed in local Ollama. Open AI Settings to install '{model}' with 1-click, or switch to a Cloud API Key (Gemini/Groq).")
-                    raise ValueError(f"Ollama returned 404: {err_text}")
-                elif resp.status_code != 200:
-                    err_text = ""
-                    try:
-                        err_text = resp.json().get("error", resp.text)
-                    except Exception:
-                        err_text = resp.text
-                    raise ValueError(f"Ollama returned HTTP {resp.status_code}: {err_text}")
+                        raise LLMServiceError("The selected model is not installed in local Ollama. Install it in AI Settings.")
 
+                resp.raise_for_status()
                 data = resp.json()
                 return data.get("message", {}).get("content", "")
 
@@ -251,7 +281,7 @@ class LLMService:
                 # Native endpoint:
                 target_model = model if model else "gemini-2.5-flash"
                 if not api_key:
-                    raise ValueError("Gemini API Key is required. Please set it in AI Settings.")
+                    raise LLMServiceError("Gemini API key is required. Please set it in AI Settings.")
 
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent"
                 
@@ -280,16 +310,13 @@ class LLMService:
                     gemini_body["generationConfig"]["responseMimeType"] = "application/json"
 
                 if not api_key.isascii() or not api_key.isprintable():
-                    raise ValueError("Invalid Gemini API key format.")
-                try:
-                    resp = await client.post(url, json=gemini_body, headers={"x-goog-api-key": api_key})
-                except httpx.RequestError:
-                    raise ValueError("Gemini request failed. Check the network connection.") from None
+                    raise LLMServiceError("Invalid Gemini API key format.")
+                resp = await client.post(url, json=gemini_body, headers={"x-goog-api-key": api_key})
                 resp.raise_for_status()
                 data = resp.json()
                 candidates = data.get("candidates", [])
                 if not candidates:
-                    raise ValueError("No response candidates returned by Gemini.")
+                    raise LLMServiceError("Gemini returned no response candidates.")
                 parts = candidates[0].get("content", {}).get("parts", [])
                 return "".join([p.get("text", "") for p in parts])
 
@@ -320,14 +347,14 @@ class LLMService:
                 data = resp.json()
                 choices = data.get("choices", [])
                 if not choices:
-                    raise ValueError(f"Empty choices from {provider}: {data}")
+                    raise LLMServiceError("The LLM provider returned no completion choices.")
                 return choices[0].get("message", {}).get("content", "")
 
             elif provider == "anthropic":
                 # Anthropic Claude API
                 url = "https://api.anthropic.com/v1/messages"
                 if not api_key:
-                    raise ValueError("Anthropic API Key is required. Please set it in AI Settings.")
+                    raise LLMServiceError("Anthropic API key is required. Please set it in AI Settings.")
 
                 system_text = ""
                 chat_messages = []
@@ -358,7 +385,7 @@ class LLMService:
                 return "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
 
             else:
-                raise ValueError(f"Unsupported LLM provider: {provider}")
+                raise LLMServiceError("Unsupported LLM provider.")
 
     @classmethod
     async def test_connection(cls, test_config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -394,7 +421,7 @@ class LLMService:
             return {
                 "success": False,
                 "latency_ms": elapsed_ms,
-                "message": f"Failed to connect: {redact(str(e))}",
+                "message": f"Failed to connect: {redact(safe_llm_error(e))}",
             }
 
     @classmethod
@@ -536,7 +563,7 @@ class LLMService:
                 return adapt_curriculum_challenge(base_blueprint, topic, difficulty, mode, learning_objective)
             return cls.generate_fallback_challenge(topic, difficulty, mode, learning_objective, custom_prompt)
         except Exception as err:
-            print(f"[LLMService] Live LLM call failed ({str(err)}). Providing smart challenge fallback.")
+            print(f"[LLMService] {safe_llm_error(err)} Providing challenge fallback.")
             if base_blueprint:
                 return adapt_curriculum_challenge(base_blueprint, topic, difficulty, mode, learning_objective)
             return cls.generate_fallback_challenge(topic, difficulty, mode, learning_objective, custom_prompt)
@@ -748,7 +775,7 @@ class LLMService:
                 "explanation": "Review the requirement and test expectation against the DOM tree and styles.",
             }
         except Exception as err:
-            print(f"[LLMService] Live hint failed ({str(err)}). Providing smart pedagogical fallback hint.")
+            print(f"[LLMService] {safe_llm_error(err)} Providing fallback hint.")
             return cls.generate_fallback_hint(
                 challenge_title=challenge_title,
                 requirements=requirements,
@@ -756,7 +783,7 @@ class LLMService:
                 current_css=current_css,
                 current_js=current_js,
                 failed_tests=failed_tests,
-                cause=str(err),
+                cause=safe_llm_error(err),
                 user_question=user_question,
             )
 
@@ -862,7 +889,7 @@ class LLMService:
                 "online": False,
                 "models": [],
                 "count": 0,
-                "error": str(e),
+                "error": safe_llm_error(e),
             }
 
     @classmethod
@@ -876,16 +903,22 @@ class LLMService:
                     f"{url}/api/pull",
                     json={"name": model_name, "stream": True},
                 ) as response:
-                    if response.status_code != 200:
-                        yield f"data: {json.dumps({'status': 'error', 'message': f'HTTP {response.status_code}'})}\n\n"
-                        return
+                    response.raise_for_status()
 
                     async for line in response.aiter_lines():
                         if not line:
                             continue
                         try:
                             chunk = json.loads(line)
+                            if isinstance(chunk, dict) and chunk.get("error"):
+                                yield f"data: {json.dumps({'status': 'error', 'message': 'Ollama could not download the model.'})}\n\n"
+                                return
                             status = chunk.get("status", "")
+                            if status not in (
+                                "pulling manifest", "verifying sha256 digest", "writing manifest",
+                                "removing any unused layers", "success",
+                            ):
+                                status = "downloading"
                             completed = chunk.get("completed", 0)
                             total = chunk.get("total", 0)
                             percent = round((completed / total * 100), 1) if total > 0 else None
@@ -902,4 +935,4 @@ class LLMService:
                         except Exception:
                             pass
             except Exception as err:
-                yield f"data: {json.dumps({'status': 'error', 'message': str(err)})}\n\n"
+                yield f"data: {json.dumps({'status': 'error', 'message': safe_llm_error(err)})}\n\n"

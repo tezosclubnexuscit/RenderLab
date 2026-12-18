@@ -138,7 +138,7 @@ class CredentialTests(unittest.TestCase):
         def mocked_client(**kwargs):
             return original_client(transport=httpx.MockTransport(handler), **kwargs)
         with patch.object(llm_service.httpx, 'AsyncClient', side_effect=mocked_client):
-            with self.assertRaises(httpx.HTTPStatusError) as error:
+            with self.assertRaises(llm_service.LLMServiceError) as error:
                 asyncio.run(llm_service.LLMService.chat_completion(
                     [{'role': 'user', 'content': 'Ping'}], config=CONFIG))
         self.assertEqual(len(requests), 1)
