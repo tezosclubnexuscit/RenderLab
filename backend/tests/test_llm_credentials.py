@@ -1,6 +1,7 @@
 """Credential security regressions (no real provider calls)."""
 import asyncio
 import json
+import os
 import tempfile
 from pathlib import Path
 from sqlalchemy import create_engine
@@ -12,6 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from cryptography.fernet import Fernet
 
 from backend.app.api import llm
 from backend.app.services import llm_service
@@ -29,6 +31,9 @@ class CredentialTests(unittest.TestCase):
         self.client = TestClient(app)
 
     def test_sqlite_persistence(self):
+        environment = patch.dict(os.environ, {"RENDERLAB_LLM_ENCRYPTION_KEY": Fernet.generate_key().decode("ascii")})
+        environment.start()
+        self.addCleanup(environment.stop)
         with tempfile.TemporaryDirectory() as directory:
             engine = create_engine(f"sqlite:///{Path(directory).as_posix()}/test.db")
             try:
