@@ -185,16 +185,16 @@ async def generate_challenge(request: GenerateChallengeRequest, db: Session = De
             custom_prompt=request.custom_prompt,
             category=request.category,
         )
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=500,
-            detail=f"Challenge generation via active LLM failed: {str(e)}. Check your AI settings (Local Ollama or Cloud API Key).",
-        )
+            detail="Challenge generation failed. Check your AI settings.",
+        ) from None
 
     # Validate generated challenge
     is_valid, errors, validated_data = ChallengeValidator.validate_challenge_payload(raw_challenge)
     if not is_valid:
-        print(f"[API] Initial validation failed ({errors}), generating resilient curriculum fallback...")
+        print("[API] Generated challenge failed validation. Trying a curriculum fallback.")
         base = find_matching_curriculum_challenge(request.topic, request.category)
         if base:
             fallback_raw = adapt_curriculum_challenge(base, request.topic, request.difficulty, request.mode, request.learning_objective)
@@ -206,7 +206,7 @@ async def generate_challenge(request: GenerateChallengeRequest, db: Session = De
         if not is_valid:
             raise HTTPException(
                 status_code=422,
-                detail={"message": "LLM produced challenge that failed validation", "errors": errors, "raw": raw_challenge},
+                detail={"message": "LLM produced challenge that failed validation", "errors": errors},
             )
 
     # Make ID unique if needed
