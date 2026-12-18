@@ -40,6 +40,8 @@ class LLMErrorSafetyTests(unittest.TestCase):
         client = httpx.AsyncClient
         for provider in ("ollama", "gemini", "openai", "groq", "custom", "anthropic"):
             config = {"provider": provider, "api_key": MARKER}
+            if provider == "gemini":
+                config["model"] = "gemini-2.5-flash"
             if provider == "custom":
                 config["base_url"] = "http://127.0.0.1:1234"
             for failure in ("status", "transport", "malformed"):
