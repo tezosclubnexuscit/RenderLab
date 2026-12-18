@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from ..models.database import (
     get_db,
     ChallengeModel,
-    TestCaseModel,
     AttemptModel,
     AttemptResultModel,
 )
@@ -31,17 +30,29 @@ def submit_solution(
 
     attempt_id = str(uuid.uuid4())[:12]
 
-    # Evaluate tests:
-    # If client sandbox already ran tests in isolated iframe and sent results, we map them;
-    # otherwise we run backend static structural & heuristic checks
+    tests = sorted(ch.test_cases, key=lambda test: test.order_index)
+    total_count = len(tests)
     evaluated_results: List[SubmissionResultItem] = []
 
-    if payload.results_override and len(payload.results_override) > 0:
-        evaluated_results = payload.results_override
+    if payload.results_override is not None:
+        # The browser supplies outcomes. The challenge defines coverage and metadata.
+        expected_ids = {test.test_id for test in tests}
+        if len(expected_ids) != total_count:
+            raise HTTPException(status_code=409, detail="Challenge has duplicate test IDs.")
+        results = {result.test_id: result for result in payload.results_override}
+        if len(payload.results_override) != total_count or results.keys() != expected_ids:
+            raise HTTPException(
+                status_code=422,
+                detail="Provide exactly one result for each challenge test.",
+            )
+        evaluated_results = [
+            results[test.test_id].model_copy(update={"description": test.description})
+            for test in tests
+        ]
     else:
         # Sandbox was unavailable — mark all tests as unevaluated rather than
         # using unreliable heuristics that produce false positives.
-        for t in ch.test_cases:
+        for t in tests:
             evaluated_results.append(
                 SubmissionResultItem(
                     test_id=t.test_id,
@@ -55,7 +66,6 @@ def submit_solution(
             )
 
     passed_count = sum(1 for r in evaluated_results if r.passed)
-    total_count = len(evaluated_results)
     status = "passed" if (total_count > 0 and passed_count == total_count) else "failed"
     elapsed_ms = round((time.time() - start_time) * 1000, 2)
 
