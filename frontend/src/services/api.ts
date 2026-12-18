@@ -11,6 +11,11 @@ import {
 
 const API_BASE = '/api';
 
+function challengePath(id: string): string {
+  if (!id || id === '.' || id === '..') throw new Error('Invalid challenge ID');
+  return `${API_BASE}/challenges/${encodeURIComponent(id)}`;
+}
+
 export const api = {
   async getChallenges(params?: {
     difficulty?: string;
@@ -30,13 +35,13 @@ export const api = {
   },
 
   async getChallenge(id: string): Promise<Challenge> {
-    const res = await fetch(`${API_BASE}/challenges/${id}`);
+    const res = await fetch(challengePath(id));
     if (!res.ok) throw new Error(`Challenge not found (${res.status})`);
     return res.json();
   },
 
   async deleteChallenge(id: string): Promise<{ status: string; message: string; id: string }> {
-    const res = await fetch(`${API_BASE}/challenges/${id}`, {
+    const res = await fetch(challengePath(id), {
       method: 'DELETE',
     });
     if (!res.ok) throw new Error(`Failed to delete challenge (${res.status})`);
@@ -61,7 +66,7 @@ export const api = {
 
   async getAttempts(challengeId?: string): Promise<SubmissionResponse[]> {
     const url = challengeId
-      ? `${API_BASE}/submissions/attempts?challenge_id=${challengeId}`
+      ? `${API_BASE}/submissions/attempts?challenge_id=${encodeURIComponent(challengeId)}`
       : `${API_BASE}/submissions/attempts`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('Failed to load attempts');
