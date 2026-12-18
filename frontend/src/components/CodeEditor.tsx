@@ -212,6 +212,33 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
           language={getLanguage(activeTab)}
           value={getCurrentCode()}
           theme={isLight ? 'vs' : 'vs-dark'}
+          onMount={(editor, monaco) => {
+            const editorContainer = editor.getDomNode()?.parentElement;
+            if (!editorContainer) return;
+
+            let layoutFrame = 0;
+            let editorDisposed = false;
+            const scheduleLayout = () => {
+              cancelAnimationFrame(layoutFrame);
+              layoutFrame = requestAnimationFrame(() => editor.layout());
+            };
+
+            const resizeObserver = new ResizeObserver(scheduleLayout);
+            resizeObserver.observe(editorContainer);
+            scheduleLayout();
+
+            editor.onDidDispose(() => {
+              editorDisposed = true;
+              resizeObserver.disconnect();
+              cancelAnimationFrame(layoutFrame);
+            });
+
+            void document.fonts.load('13px "Fira Code"').then(() => {
+              if (editorDisposed) return;
+              monaco.editor.remeasureFonts();
+              scheduleLayout();
+            });
+          }}
           onChange={(val) => onCodeChange(activeTab, val || '')}
           options={{
             fontSize: 13,
