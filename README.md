@@ -124,6 +124,18 @@ source backend/venv/bin/activate
 pip install -r backend/requirements.txt
 ```
 
+#### Protecting saved LLM API keys
+
+Before saving a cloud or custom provider API key, set `RENDERLAB_LLM_ENCRYPTION_KEY` in the backend process environment. Generate one Fernet key with the backend virtual environment active:
+
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode('ascii'))"
+```
+
+Run this command in a private terminal. Store the result in a secret manager or a protected service environment, separate from the database and source tree. Use the same key across backend restarts and for any restore of that database. Local Ollama installations without saved credentials can run without it.
+
+For an existing database with a saved key, configure the encryption key before starting the updated backend. Startup encrypts legacy values in place and verifies encrypted values. If startup reports a missing or incorrect key, restore the expected environment value and restart. Losing the encryption key makes the stored API credentials unrecoverable. Database backups and snapshots made before migration may contain plaintext credentials, so protect or retire those copies and rotate any credentials that may have been exposed.
+
 ### 3. Frontend Installation
 ```bash
 cd frontend

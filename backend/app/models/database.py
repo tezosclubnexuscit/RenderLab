@@ -10,13 +10,22 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     create_engine,
+    text,
 )
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from sqlalchemy.engine import Engine
 from ..config import DATABASE_URL
+from .credential_storage import (
+    ENCRYPTED_PREFIX,
+    EncryptedCredential,
+    decrypt_credential,
+    encrypt_credential,
+)
 
 Base = declarative_base()
 engine = create_engine(
     DATABASE_URL,
+    hide_parameters=True,
     connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -143,7 +152,7 @@ class LLMSettingModel(Base):
     provider = Column(String(50), default="ollama")  # 'ollama', 'gemini', 'openai', 'groq', 'anthropic', 'custom'
     base_url = Column(String(255), default="http://localhost:11434")
     model = Column(String(100), default="deepseek-coder:6.7b")
-    api_key = Column(Text, default="")
+    api_key = Column(EncryptedCredential(), default="")
     temperature = Column(Float, default=0.3)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc),
                         onupdate=lambda: datetime.now(timezone.utc))
@@ -151,3 +160,31 @@ class LLMSettingModel(Base):
 
 def init_db():
     Base.metadata.create_all(bind=engine)
+    migrate_llm_credentials(engine)
+
+
+def migrate_llm_credentials(db_engine: Engine):
+    """Encrypt legacy values in place before ORM reads, without changing settings."""
+    migrated = False
+    with db_engine.begin() as connection:
+        query = "SELECT id, api_key FROM llm_settings WHERE api_key IS NOT NULL AND api_key <> ''"
+        if connection.dialect.name == "sqlite":
+            # Hold the write lock from the first read so migration cannot race a settings update.
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+            connection.exec_driver_sql("PRAGMA secure_delete = ON")
+        else:
+            query += " FOR UPDATE"
+        for setting_id, value in connection.execute(text(query)).all():
+            if value.startswith(ENCRYPTED_PREFIX):
+                decrypt_credential(value)
+                continue
+            connection.execute(
+                text("UPDATE llm_settings SET api_key = :encrypted WHERE id = :id"),
+                {"encrypted": encrypt_credential(value), "id": setting_id},
+            )
+            migrated = True
+    if migrated and db_engine.dialect.name == "sqlite":
+        # Clear old WAL frames when possible. Active readers may defer truncation.
+        with db_engine.connect() as connection:
+            if connection.exec_driver_sql("PRAGMA journal_mode").scalar() == "wal":
+                connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").close()
