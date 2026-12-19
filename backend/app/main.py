@@ -3,8 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .models.database import init_db
 from .seed_data import seed_database
-from .api import challenges, submissions, llm, progress
 from .security_headers import SecurityHeadersMiddleware
+from .api import challenges, submissions, llm, progress
 
 
 @asynccontextmanager
