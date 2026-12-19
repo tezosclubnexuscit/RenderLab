@@ -5,7 +5,7 @@ export function createPreviewNonce(): string {
 }
 
 export function livePreviewBridge(parentOrigin: string, documentNonce: string): string {
-  return `<script>
+  return `
     (() => {
       const parentWindow = window.parent;
       const parentOrigin = ${JSON.stringify(parentOrigin).replace(/</g, '\\u003c')};
@@ -57,5 +57,5 @@ export function livePreviewBridge(parentOrigin: string, documentNonce: string): 
         send({ type: 'PREVIEW_READY', documentNonce }, parentOrigin);
       }, { once: true });
     })();
-  </script>`;
+`;
 }

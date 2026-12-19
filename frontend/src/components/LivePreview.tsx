@@ -8,8 +8,8 @@ import {
   Eye,
 } from 'lucide-react';
 import { TestCase, SubmissionResultItem } from '../types';
-import { useTheme } from '../context/ThemeContext';
 import { createPreviewNonce, livePreviewBridge } from '../services/livePreviewBridge';
+import { useTheme } from '../context/ThemeContext';
 
 export interface LivePreviewHandle {
   runTests: (tests: TestCase[]) => Promise<SubmissionResultItem[] | undefined>;
@@ -49,7 +49,9 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(
     /* Reset & user styles */
     ${css}
   </style>
-  ${livePreviewBridge(window.location.origin, documentNonce)}
+  <script>
+    ${livePreviewBridge(window.location.origin, documentNonce)}
+  </script>
 </head>
 <body>
   ${html}
