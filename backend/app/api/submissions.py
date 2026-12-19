@@ -34,6 +34,7 @@ def submit_solution(
     total_count = len(tests)
     evaluated_results: List[SubmissionResultItem] = []
 
+    # The preview reports practice feedback. These flags are client-asserted.
     if payload.results_override is not None:
         # The browser supplies outcomes. The challenge defines coverage and metadata.
         expected_ids = {test.test_id for test in tests}
