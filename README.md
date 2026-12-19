@@ -190,3 +190,15 @@ npm run dev
 <p align="center">
   Made with ❤️ for frontend developers worldwide.
 </p>
+
+### Submission trust and CI
+
+RenderLab records browser-reported test results as local practice feedback.
+The API validates test IDs against the challenge and derives totals from the
+stored definitions. The pass flags are client-reported. Trusted grading would
+require a separately isolated server-side browser runner with network access
+disabled and bounded execution resources before accepting results as verified.
+
+The Tests and dependency audits workflow runs backend tests and pip-audit,
+plus frontend lint, production build, and npm audit, for changes targeting
+deploy-rec-bug-fix. npm audit gates on high and critical findings.
