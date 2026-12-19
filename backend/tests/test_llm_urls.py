@@ -72,7 +72,8 @@ class LLMURLTests(unittest.TestCase):
             "backend.app.services.llm_service.httpx.AsyncClient",
             side_effect=lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs),
         ) as client:
-            with self.assertRaises(httpx.HTTPStatusError):
+            # SEC-06 translates the upstream status error into a safe ValueError.
+            with self.assertRaisesRegex((httpx.HTTPStatusError, ValueError), r"\b302\b"):
                 asyncio.run(LLMService.chat_completion(
                     [{"role": "user", "content": "Ping"}],
                     {"provider": "openai", "base_url": "https://gateway.example:8443/v1"},
