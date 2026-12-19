@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .models.database import init_db
 from .seed_data import seed_database
+from .security_headers import SecurityHeadersMiddleware
 from .api import challenges, submissions, llm, progress
 
 
@@ -41,6 +42,8 @@ app.include_router(challenges.router)
 app.include_router(submissions.router)
 app.include_router(llm.router)
 app.include_router(progress.router)
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 @app.get("/api/health")
