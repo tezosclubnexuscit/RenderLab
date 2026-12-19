@@ -10,7 +10,7 @@ import { marioSound } from '../services/soundService';
 
 export type EditorTab = 'html' | 'css' | 'javascript';
 
-const Editor = React.lazy(async () => {
+const LazyEditor = React.lazy(async () => {
   const monaco = await import('monaco-editor');
   self.MonacoEnvironment = {
     getWorker(_, language) {
@@ -26,6 +26,15 @@ const Editor = React.lazy(async () => {
   loader.config({ monaco });
   return { default: MonacoEditor };
 });
+
+function Editor(props: React.ComponentProps<typeof MonacoEditor>) {
+  return (
+    <React.Suspense fallback="Loading editor…">
+      <LazyEditor {...props} />
+    </React.Suspense>
+  );
+}
+
 
 interface CodeEditorProps {
   html: string;
@@ -228,29 +237,27 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 
       {/* Monaco Editor Container */}
       <div className="flex-1 w-full relative">
-        <React.Suspense fallback="Loading editor…">
-          <Editor
-            height="100%"
-            language={getLanguage(activeTab)}
-            value={getCurrentCode()}
-            theme={isLight ? 'vs' : 'vs-dark'}
-            onChange={(val) => onCodeChange(activeTab, val || '')}
-            options={{
-              fontSize: 13,
-              fontFamily: "'Fira Code', 'JetBrains Mono', Consolas, monospace",
-              minimap: { enabled: false },
-              scrollBeyondLastLine: false,
-              wordWrap: 'on',
-              lineNumbers: 'on',
-              tabSize: 2,
-              automaticLayout: true,
-              padding: { top: 12, bottom: 12 },
-              cursorBlinking: 'smooth',
-              cursorSmoothCaretAnimation: 'on',
-              smoothScrolling: true,
-            }}
-          />
-        </React.Suspense>
+        <Editor
+          height="100%"
+          language={getLanguage(activeTab)}
+          value={getCurrentCode()}
+          theme={isLight ? 'vs' : 'vs-dark'}
+          onChange={(val) => onCodeChange(activeTab, val || '')}
+          options={{
+            fontSize: 13,
+            fontFamily: "'Fira Code', 'JetBrains Mono', Consolas, monospace",
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            wordWrap: 'on',
+            lineNumbers: 'on',
+            tabSize: 2,
+            automaticLayout: true,
+            padding: { top: 12, bottom: 12 },
+            cursorBlinking: 'smooth',
+            cursorSmoothCaretAnimation: 'on',
+            smoothScrolling: true,
+          }}
+        />
       </div>
     </div>
   );
