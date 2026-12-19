@@ -10,6 +10,7 @@ import {
   Palette,
   LayoutList,
   LayoutGrid,
+  X,
 } from 'lucide-react';
 import { ChallengeListItem, Difficulty } from '../types';
 import { useTheme } from '../context/ThemeContext';
@@ -109,6 +110,9 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
     return Array.from(set);
   }, [challenges]);
 
+  const trimmedSearch = search.trim();
+  const showMinSearchHint = trimmedSearch.length > 0 && trimmedSearch.length < 3;
+
   // Filtered challenges
   const filtered = useMemo(() => {
     return challenges.filter((c) => {
@@ -116,8 +120,8 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
       if (selectedDifficulty !== 'all' && c.difficulty !== selectedDifficulty) return false;
       if (selectedMode !== 'all' && c.mode !== selectedMode) return false;
       if (selectedTopic !== 'all' && !c.topics.includes(selectedTopic)) return false;
-      if (search) {
-        const q = search.toLowerCase();
+      if (trimmedSearch.length >= 3) {
+        const q = trimmedSearch.toLowerCase();
         const matchTitle = c.title.toLowerCase().includes(q);
         const matchDesc = c.description.toLowerCase().includes(q);
         const matchTopic = c.topics.some((t) => t.toLowerCase().includes(q));
@@ -125,7 +129,7 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
       }
       return true;
     });
-  }, [challenges, selectedCategory, selectedDifficulty, selectedMode, selectedTopic, search]);
+  }, [challenges, selectedCategory, selectedDifficulty, selectedMode, selectedTopic, trimmedSearch]);
 
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
@@ -368,17 +372,48 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className={`${filterBarClass} flex flex-col md:flex-row gap-3 items-center justify-between`}>
+      <div className={`${filterBarClass} flex flex-col md:flex-row gap-3 items-center md:items-start justify-between`}>
         {/* Search Input */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search level name or topic..."
-            className={`w-full pl-9 pr-3 py-1.5 text-xs font-pixel font-bold focus:outline-none ${inputControlClass}`}
-          />
+        <div className="w-full md:w-80">
+          <div className="relative w-full">
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search problems (min 3 chars)..."
+              className={`w-full pl-9 pr-8 py-1.5 text-xs font-pixel font-bold focus:outline-none ${inputControlClass}`}
+            />
+            {search.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearch('')}
+                className={`absolute right-2 top-1/2 -translate-y-1/2 p-0.5 transition-colors cursor-pointer ${
+                  isCastle
+                    ? 'text-amber-300/70 hover:text-amber-100'
+                    : isUnderground || isDark
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-slate-500 hover:text-black'
+                }`}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          {showMinSearchHint && (
+            <p
+              className={`mt-1 text-[10px] font-pixel ${
+                isCastle
+                  ? 'text-amber-300'
+                  : isUnderground || isDark
+                  ? 'text-slate-300'
+                  : 'text-amber-700'
+              }`}
+            >
+              Type at least 3 characters to search
+            </p>
+          )}
         </div>
 
         {/* Filter Dropdowns */}
@@ -635,7 +670,7 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
               : 'bg-white border-black text-slate-800'
           }`}
         >
-          <p className="font-arcade text-xs mb-3">NO STAGES MATCH YOUR ACTIVE FILTERS!</p>
+          <p className="font-arcade text-xs mb-3">No problems found matching your active filters.</p>
           <button
             onClick={() => {
               marioSound.playBlockBump();
