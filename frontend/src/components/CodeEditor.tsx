@@ -1,10 +1,40 @@
 import React, { useState } from 'react';
-import Editor from '@monaco-editor/react';
+import MonacoEditor, { loader } from '@monaco-editor/react';
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
+import HtmlWorker from 'monaco-editor/language/html/html.worker.js?worker';
+import CssWorker from 'monaco-editor/language/css/css.worker.js?worker';
+import TypeScriptWorker from 'monaco-editor/language/typescript/ts.worker.js?worker';
 import { RotateCcw, Copy, Check, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { marioSound } from '../services/soundService';
 
 export type EditorTab = 'html' | 'css' | 'javascript';
+
+const LazyEditor = React.lazy(async () => {
+  const monaco = await import('monaco-editor');
+  self.MonacoEnvironment = {
+    getWorker(_, language) {
+      switch (language) {
+        case 'html': return new HtmlWorker();
+        case 'css': return new CssWorker();
+        case 'javascript':
+        case 'typescript': return new TypeScriptWorker();
+        default: return new EditorWorker();
+      }
+    },
+  };
+  loader.config({ monaco });
+  return { default: MonacoEditor };
+});
+
+function Editor(props: React.ComponentProps<typeof MonacoEditor>) {
+  return (
+    <React.Suspense fallback="Loading editor…">
+      <LazyEditor {...props} />
+    </React.Suspense>
+  );
+}
+
 
 interface CodeEditorProps {
   html: string;
