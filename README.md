@@ -131,6 +131,19 @@ npm install
 cd ..
 ```
 
+### Local API access
+
+The backend is intended to listen on loopback. Browser mutations accept the
+built-in loopback origins on ports 5173, 5174, and 8000. For a reverse proxy,
+configure its exact browser-facing origins in the comma-separated
+RENDERLAB_ALLOWED_ORIGINS environment variable before starting the backend.
+
+Native clients share the local machine's trust boundary. The Ollama start and
+model-pull endpoints additionally require the X-RenderLab-Token header with
+value local-action to require a preflight for cross-origin browser callers.
+Add authentication at the deployment boundary before exposing the API to
+untrusted clients.
+
 ### 4. Launch Application
 
 #### 🚀 Option A: One-Click Launch (Windows)

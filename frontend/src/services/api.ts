@@ -10,6 +10,7 @@ import {
 } from '../types';
 
 const API_BASE = '/api';
+const HOST_ACTION_HEADER = { 'X-RenderLab-Token': 'local-action' };
 
 export const api = {
   async getChallenges(params?: {
@@ -154,7 +155,10 @@ export const api = {
   },
 
   async startOllamaDaemon(): Promise<{ status: string; message: string }> {
-    const res = await fetch(`${API_BASE}/llm/start-ollama`, { method: 'POST' });
+    const res = await fetch(`${API_BASE}/llm/start-ollama`, {
+      method: 'POST',
+      headers: HOST_ACTION_HEADER,
+    });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || 'Failed to start Ollama');
@@ -175,7 +179,7 @@ export const api = {
   ): Promise<void> {
     const res = await fetch(`${API_BASE}/llm/pull-model`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...HOST_ACTION_HEADER },
       body: JSON.stringify({ model, base_url: baseUrl }),
     });
 

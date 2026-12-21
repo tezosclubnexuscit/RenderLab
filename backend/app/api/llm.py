@@ -4,6 +4,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+
+from ..request_guard import require_host_action
 from ..models.database import get_db, ChallengeModel
 from ..schemas.challenge import (
     LLMConfigSchema,
@@ -103,7 +105,7 @@ async def get_local_models(base_url: Optional[str] = "http://localhost:11434"):
     return res
 
 
-@router.post("/llm/pull-model")
+@router.post("/llm/pull-model", dependencies=[Depends(require_host_action)])
 async def pull_local_model(payload: PullModelRequest):
     return StreamingResponse(
         LLMService.pull_model_stream(payload.model, payload.base_url),
@@ -111,7 +113,7 @@ async def pull_local_model(payload: PullModelRequest):
     )
 
 
-@router.post("/llm/start-ollama")
+@router.post("/llm/start-ollama", dependencies=[Depends(require_host_action)])
 async def start_local_ollama():
     # Check if already running
     status = await LLMService.list_local_models("http://localhost:11434")

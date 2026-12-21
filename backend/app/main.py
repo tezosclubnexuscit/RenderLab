@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from .models.database import init_db
 from .seed_data import seed_database
 from .api import challenges, submissions, llm, progress
+from . import request_guard
 
 
 @asynccontextmanager
@@ -23,18 +24,15 @@ app = FastAPI(
 )
 
 # Enable CORS for local Vite development
+app.middleware("http")(request_guard.guard_browser_mutations)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:5174",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=sorted(request_guard.ALLOWED_ORIGINS),
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-RenderLab-Token"],
 )
+
 
 # Mount API Routers
 app.include_router(challenges.router)
