@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from .models.database import init_db
+from .models.credential_storage import CredentialStorageError
 from .seed_data import seed_database
 from .api import challenges, submissions, llm, progress
 
@@ -46,3 +48,8 @@ app.include_router(progress.router)
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "app": "RenderLab AI Practice Suite API"}
+
+
+@app.exception_handler(CredentialStorageError)
+async def credential_storage_error(_request, error: CredentialStorageError):
+    return JSONResponse(status_code=503, content={"detail": str(error)})
