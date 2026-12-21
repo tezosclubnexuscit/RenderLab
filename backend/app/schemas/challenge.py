@@ -1,12 +1,29 @@
-from typing import List, Optional, Literal
+from typing import Annotated, List, Optional, Literal
 from pydantic import BaseModel, Field
 from datetime import datetime
+
+
+MAX_TESTS = 100
+SourceCode = Annotated[str, Field(max_length=256_000)]
+HintSourceCode = Annotated[str, Field(max_length=32_000)]
+Identifier = Annotated[str, Field(max_length=100)]
+TestDescription = Annotated[str, Field(max_length=2_048)]
+Prompt = Annotated[str, Field(max_length=8_192)]
+Endpoint = Annotated[str, Field(max_length=2_048)]
+ModelName = Annotated[str, Field(max_length=255)]
+APIKey = Annotated[str, Field(max_length=4_096)]
 
 
 class StarterCode(BaseModel):
     html: str = ""
     css: str = ""
     javascript: str = ""
+
+
+class StarterCodeInput(StarterCode):
+    html: SourceCode = ""
+    css: SourceCode = ""
+    javascript: SourceCode = ""
 
 
 class TestCaseSchema(BaseModel):
@@ -18,6 +35,16 @@ class TestCaseSchema(BaseModel):
     expected_value: Optional[str] = None
     assertion_code: Optional[str] = None
     order_index: int = 0
+
+
+class TestCaseInput(TestCaseSchema):
+    test_id: Identifier
+    description: TestDescription
+    test_type: Identifier = "dom"
+    selector: Optional[TestDescription] = None
+    property_name: Optional[TestDescription] = None
+    expected_value: Optional[TestDescription] = None
+    assertion_code: Optional[Prompt] = None
 
 
 class ChallengeBase(BaseModel):
@@ -35,8 +62,17 @@ class ChallengeBase(BaseModel):
 
 
 class ChallengeCreate(ChallengeBase):
-    tests: List[TestCaseSchema]
-    solution_code: Optional[StarterCode] = None
+    id: Identifier
+    title: Annotated[str, Field(max_length=200)]
+    description: Prompt
+    difficulty: Identifier = "easy"
+    mode: Identifier = "fill_blanks"
+    topics: List[Identifier] = Field(default_factory=list, max_length=50)
+    requirements: List[TestDescription] = Field(default_factory=list, max_length=50)
+    hints: List[TestDescription] = Field(default_factory=list, max_length=50)
+    starter_code: StarterCodeInput
+    tests: List[TestCaseInput] = Field(max_length=MAX_TESTS)
+    solution_code: Optional[StarterCodeInput] = None
 
 
 class ChallengeResponse(ChallengeBase):
@@ -65,12 +101,18 @@ class SubmissionResultItem(BaseModel):
     message: Optional[str] = None
 
 
+class SubmissionResultInput(SubmissionResultItem):
+    test_id: Identifier
+    description: TestDescription
+    message: Optional[Prompt] = None
+
+
 class SubmissionRequest(BaseModel):
-    challenge_id: str
-    code_html: str = ""
-    code_css: str = ""
-    code_js: str = ""
-    results_override: Optional[List[SubmissionResultItem]] = None
+    challenge_id: Identifier
+    code_html: SourceCode = ""
+    code_css: SourceCode = ""
+    code_js: SourceCode = ""
+    results_override: Optional[List[SubmissionResultInput]] = Field(default=None, max_length=MAX_TESTS)
 
 
 class SubmissionResponse(BaseModel):
@@ -85,12 +127,12 @@ class SubmissionResponse(BaseModel):
 
 
 class GenerateChallengeRequest(BaseModel):
-    topic: str = "css flexbox"
+    topic: TestDescription = "css flexbox"
     category: Optional[Literal["html", "css", "javascript"]] = None
     difficulty: Literal["easy", "medium", "hard"] = "easy"
     mode: Literal["fill_blanks", "fix_broken", "build_component", "recreate_page"] = "fill_blanks"
-    learning_objective: Optional[str] = None
-    custom_prompt: Optional[str] = None
+    learning_objective: Optional[Prompt] = None
+    custom_prompt: Optional[Prompt] = None
 
 
 class LLMConfigBase(BaseModel):
@@ -101,9 +143,11 @@ class LLMConfigBase(BaseModel):
 
 
 class LLMConfigSchema(LLMConfigBase):
+    base_url: Endpoint = "http://localhost:11434"
+    model: ModelName = "deepseek-coder:6.7b"
     # Omitted/null preserves an existing key for the same provider/endpoint;
     # an explicit empty string clears it.
-    api_key: Optional[str] = None
+    api_key: Optional[APIKey] = None
 
 
 class LLMConfigResponse(LLMConfigBase):
@@ -111,19 +155,19 @@ class LLMConfigResponse(LLMConfigBase):
 
 
 class TestConnectionRequest(BaseModel):
-    provider: Optional[str] = None
-    base_url: Optional[str] = None
-    model: Optional[str] = None
-    api_key: Optional[str] = None
+    provider: Optional[Identifier] = None
+    base_url: Optional[Endpoint] = None
+    model: Optional[ModelName] = None
+    api_key: Optional[APIKey] = None
 
 
 class AIHintRequest(BaseModel):
-    challenge_id: str
-    code_html: str = ""
-    code_css: str = ""
-    code_js: str = ""
-    failed_tests: List[str] = []
-    user_question: Optional[str] = None
+    challenge_id: Identifier
+    code_html: HintSourceCode = ""
+    code_css: HintSourceCode = ""
+    code_js: HintSourceCode = ""
+    failed_tests: List[TestDescription] = Field(default_factory=list, max_length=MAX_TESTS)
+    user_question: Optional[Prompt] = None
 
 
 class AIHintResponse(BaseModel):
@@ -132,5 +176,5 @@ class AIHintResponse(BaseModel):
 
 
 class PullModelRequest(BaseModel):
-    model: str
-    base_url: Optional[str] = "http://localhost:11434"
+    model: ModelName
+    base_url: Optional[Endpoint] = "http://localhost:11434"
