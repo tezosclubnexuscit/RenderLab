@@ -17,6 +17,7 @@ from ..services.llm_service import (
     get_current_llm_config,
     update_current_llm_config,
     LLMService,
+    safe_llm_error,
 )
 
 router = APIRouter(prefix="/api", tags=["llm"])
@@ -88,7 +89,7 @@ async def request_ai_hint(payload: AIHintRequest, db: Session = Depends(get_db))
             current_css=payload.code_css,
             current_js=payload.code_js,
             failed_tests=payload.failed_tests,
-            cause=str(e),
+            cause=safe_llm_error(e),
             user_question=payload.user_question,
         )
         return AIHintResponse(
@@ -125,8 +126,8 @@ async def start_local_ollama():
         try:
             subprocess.Popen([ollama_path, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             started = True
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to start Ollama executable: {str(e)}")
+        except OSError:
+            raise HTTPException(status_code=500, detail="Failed to start the local Ollama executable.") from None
     else:
         # Try generic 'ollama' in PATH
         try:
