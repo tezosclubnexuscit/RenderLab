@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { TestCase, SubmissionResultItem } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import { insertPreviewScript, insertPreviewStyles, previewPolicy } from '../services/previewDocument';
 
 export interface LivePreviewHandle {
   runTests: (tests: TestCase[]) => Promise<SubmissionResultItem[]>;
@@ -40,10 +41,8 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    /* Reset & user styles */
-    ${css}
-  </style>
+  ${previewPolicy(true)}
+  ${insertPreviewStyles(css)}
   <script>
     // Intercept console messages and relay to parent
     (function() {
@@ -76,13 +75,13 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(
 <body>
   ${html}
 
-  <script>
+  ${insertPreviewScript(`
     try {
       ${javascript}
     } catch(err) {
       console.error('Runtime script error: ' + err.message);
     }
-  </script>
+  `)}
 </body>
 </html>`;
     };
