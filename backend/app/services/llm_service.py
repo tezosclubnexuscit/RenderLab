@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 import time
@@ -7,6 +8,12 @@ from typing import Dict, Any, Optional, Tuple, List
 import httpx
 from ..config import DEFAULT_LLM_CONFIG
 from ..models.database import SessionLocal, LLMSettingModel
+from .llm_urls import (
+    LLMEndpointError,
+    gemini_model_segment,
+    pinned_request_options,
+    validate_llm_base_url,
+)
 
 _CURRICULUM_CACHE: Optional[List[Dict[str, Any]]] = None
 
@@ -155,6 +162,11 @@ def update_current_llm_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
         if "temperature" in new_config and new_config["temperature"] is not None:
             setting.temperature = float(new_config["temperature"])
 
+        if setting.base_url and setting.provider in {"ollama", "custom", "openai", "groq"}:
+            validate_llm_base_url(setting.base_url, setting.provider)
+        if setting.provider == "gemini" and setting.model:
+            gemini_model_segment(setting.model)
+
         db.commit()
         db.refresh(setting)
 
@@ -185,11 +197,20 @@ class LLMService:
         temperature = float(cfg.get("temperature", 0.3))
 
         timeout = httpx.Timeout(90.0, connect=10.0)
+        request_options = {}
+        if provider == "ollama":
+            base_url = base_url or DEFAULT_LLM_CONFIG["base_url"]
+        if provider == "custom" and not base_url:
+            raise LLMEndpointError("Set a base URL for the custom LLM provider.")
+        if base_url and provider in {"ollama", "custom", "openai", "groq"}:
+            pinned_url = await asyncio.to_thread(validate_llm_base_url, base_url, provider)
+            request_options = pinned_request_options(base_url)
+            base_url = str(pinned_url).rstrip("/")
 
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, trust_env=False) as client:
             if provider == "ollama":
                 # Ollama chat endpoint
-                url = f"{base_url}/api/chat" if base_url else "http://localhost:11434/api/chat"
+                url = f"{base_url}/api/chat"
                 payload = {
                     "model": model,
                     "messages": messages,
@@ -201,7 +222,7 @@ class LLMService:
                 if response_json:
                     payload["format"] = "json"
 
-                resp = await client.post(url, json=payload)
+                resp = await client.post(url, json=payload, **request_options)
                 if resp.status_code == 404:
                     err_text = ""
                     try:
@@ -211,8 +232,8 @@ class LLMService:
 
                     # Auto-fallback: check if Ollama has another model installed (e.g. llama3.1:8b when llama3:8b was requested)
                     try:
-                        tags_url = f"{base_url}/api/tags" if base_url else "http://localhost:11434/api/tags"
-                        tags_resp = await client.get(tags_url)
+                        tags_url = f"{base_url}/api/tags"
+                        tags_resp = await client.get(tags_url, **request_options)
                         if tags_resp.status_code == 200:
                             installed_models = [m.get("name") for m in tags_resp.json().get("models", [])]
                             matched = None
@@ -224,7 +245,7 @@ class LLMService:
                                 matched = installed_models[0]
                             if matched and matched != model:
                                 payload["model"] = matched
-                                retry_resp = await client.post(url, json=payload)
+                                retry_resp = await client.post(url, json=payload, **request_options)
                                 if retry_resp.status_code == 200:
                                     data = retry_resp.json()
                                     return data.get("message", {}).get("content", "")
@@ -249,7 +270,7 @@ class LLMService:
                 # Google Gemini API
                 # Can use Gemini native generateContent or OpenAI compatibility
                 # Native endpoint:
-                target_model = model if model else "gemini-2.5-flash"
+                target_model = gemini_model_segment(model or "gemini-2.5-flash")
                 if not api_key:
                     raise ValueError("Gemini API Key is required. Please set it in AI Settings.")
 
@@ -303,6 +324,7 @@ class LLMService:
                     url = f"{base_url}/chat/completions" if "/chat/completions" not in base_url else base_url
 
                 headers = {"Content-Type": "application/json"}
+                headers.update(request_options.get("headers", {}))
                 if api_key:
                     headers["Authorization"] = f"Bearer {api_key}"
 
@@ -315,7 +337,10 @@ class LLMService:
                 if response_json and provider in ["openai", "groq"]:
                     payload["response_format"] = {"type": "json_object"}
 
-                resp = await client.post(url, json=payload, headers=headers)
+                resp = await client.post(
+                    url, json=payload, headers=headers,
+                    extensions=request_options.get("extensions"),
+                )
                 resp.raise_for_status()
                 data = resp.json()
                 choices = data.get("choices", [])
@@ -830,11 +855,12 @@ class LLMService:
 
     @classmethod
     async def list_local_models(cls, base_url: Optional[str] = None) -> Dict[str, Any]:
-        url = (base_url or "http://localhost:11434").rstrip("/")
+        base_url = base_url or DEFAULT_LLM_CONFIG["base_url"]
         timeout = httpx.Timeout(5.0, connect=2.0)
         try:
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                resp = await client.get(f"{url}/api/tags")
+            url = await asyncio.to_thread(validate_llm_base_url, base_url, "ollama")
+            async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, trust_env=False) as client:
+                resp = await client.get(f"{str(url).rstrip('/')}/api/tags", **pinned_request_options(base_url))
                 resp.raise_for_status()
                 data = resp.json()
                 raw_models = data.get("models", [])
@@ -867,14 +893,24 @@ class LLMService:
 
     @classmethod
     async def pull_model_stream(cls, model_name: str, base_url: Optional[str] = None):
-        url = (base_url or "http://localhost:11434").rstrip("/")
+        base_url = base_url or DEFAULT_LLM_CONFIG["base_url"]
+        try:
+            url = await asyncio.to_thread(validate_llm_base_url, base_url, "ollama")
+        except LLMEndpointError as error:
+            yield f"data: {json.dumps({'status': 'error', 'message': str(error)})}\n\n"
+            return
         # Stream pull from Ollama — use async with to guarantee cleanup regardless of generator lifecycle
-        async with httpx.AsyncClient(timeout=httpx.Timeout(1800.0, connect=10.0)) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(1800.0, connect=10.0),
+            follow_redirects=False,
+            trust_env=False,
+        ) as client:
             try:
                 async with client.stream(
                     "POST",
-                    f"{url}/api/pull",
+                    f"{str(url).rstrip('/')}/api/pull",
                     json={"name": model_name, "stream": True},
+                    **pinned_request_options(base_url),
                 ) as response:
                     if response.status_code != 200:
                         yield f"data: {json.dumps({'status': 'error', 'message': f'HTTP {response.status_code}'})}\n\n"

@@ -18,6 +18,7 @@ from ..services.llm_service import (
     update_current_llm_config,
     LLMService,
 )
+from ..services.llm_urls import LLMEndpointError
 
 router = APIRouter(prefix="/api", tags=["llm"])
 
@@ -39,7 +40,10 @@ def get_llm_configuration():
 
 @router.put("/config/llm", response_model=LLMConfigResponse)
 def update_llm_configuration(payload: LLMConfigSchema):
-    updated = update_current_llm_config(payload.model_dump(exclude_unset=True))
+    try:
+        updated = update_current_llm_config(payload.model_dump(exclude_unset=True))
+    except LLMEndpointError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
     return public_llm_config(updated)
 
 

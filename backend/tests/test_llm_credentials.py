@@ -79,7 +79,7 @@ class CredentialTests(unittest.TestCase):
                 return httpx.Response(200, json=data)
 
             cfg = {**CONFIG, "provider": provider,
-                   "base_url": "https://custom.example" if provider == "custom" else ""}
+                   "base_url": "http://127.0.0.1:1234" if provider == "custom" else ""}
             with self.subTest(provider=provider), patch.object(
                 llm_service.httpx, "AsyncClient", return_value=client(transport=httpx.MockTransport(handler))
             ):
@@ -113,7 +113,7 @@ class CredentialTests(unittest.TestCase):
                                      ({'api_key': SECRET}, SECRET),
                                      ({'provider': 'openai'}, ''),
                                      ({'api_key': SECRET}, SECRET),
-                                     ({'base_url': 'https://different.example'}, '')]:
+                                     ({'base_url': 'https://8.8.8.8'}, '')]:
                 self.assertEqual(llm_service.update_current_llm_config(change)['api_key'], expected)
 
     def test_test_connection_reuses_key_only_for_same_target(self):
