@@ -372,9 +372,9 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className={`${filterBarClass} flex flex-col md:flex-row gap-3 items-center md:items-start justify-between`}>
+      <div className={`${filterBarClass} flex flex-col md:flex-row gap-3 items-center justify-between`}>
         {/* Search Input */}
-        <div className="w-full md:w-80">
+        <div className="w-full md:w-80 relative">
           <div className="relative w-full">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
             <input
@@ -401,19 +401,20 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
               </button>
             )}
           </div>
-          {showMinSearchHint && (
-            <p
-              className={`mt-1 text-[10px] font-pixel ${
-                isCastle
-                  ? 'text-amber-300'
-                  : isUnderground || isDark
-                  ? 'text-slate-300'
-                  : 'text-amber-700'
-              }`}
-            >
-              Type at least 3 characters to search
-            </p>
-          )}
+          <p
+            aria-live="polite"
+            className={`mt-1 h-4 leading-4 text-[10px] font-pixel md:absolute md:left-0 md:top-full md:mt-0.5 md:whitespace-nowrap ${
+              showMinSearchHint ? 'opacity-100' : 'invisible pointer-events-none'
+            } ${
+              isCastle
+                ? 'text-amber-300'
+                : isUnderground || isDark
+                ? 'text-slate-300'
+                : 'text-amber-700'
+            }`}
+          >
+            Type at least 3 characters to search
+          </p>
         </div>
 
         {/* Filter Dropdowns */}
@@ -670,7 +671,7 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
               : 'bg-white border-black text-slate-800'
           }`}
         >
-          <p className="font-arcade text-xs mb-3">No problems found matching your active filters.</p>
+          <p className="font-arcade text-xs mb-3">NO STAGES MATCH YOUR ACTIVE FILTERS!</p>
           <button
             onClick={() => {
               marioSound.playBlockBump();
