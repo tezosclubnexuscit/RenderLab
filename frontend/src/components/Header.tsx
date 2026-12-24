@@ -80,6 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { theme, toggleTheme } = useTheme();
   const [isMuted, setIsMuted] = useState(marioSound.isMuted());
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isLight = theme === 'light';
@@ -99,8 +100,28 @@ export const Header: React.FC<HeaderProps> = ({
       }
     };
 
+    const handlePointerOutside = (event: MouseEvent | TouchEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerOutside);
+    document.addEventListener('touchstart', handlePointerOutside);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerOutside);
+      document.removeEventListener('touchstart', handlePointerOutside);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [isMobileMenuOpen]);
 
   const handleTabClick = (tab: NavTab) => {
@@ -161,12 +182,21 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Mobile drawer surface styling per theme
   const mobileDrawerClass = isLight
-    ? 'bg-white border-t-2 border-slate-200 text-slate-900'
+    ? 'bg-white border-t-2 border-b-4 border-[#fcb400] text-slate-900 shadow-[0_6px_0_0_rgba(0,0,0,0.2)]'
     : isUnderground
-    ? 'bg-[#080c1c] border-t-2 border-[#2038ec]/60 text-slate-100'
+    ? 'bg-[#080c1c] border-t-2 border-b-4 border-[#2038ec] text-slate-100 shadow-[0_6px_0_0_#2038ec]'
     : isCastle
-    ? 'bg-[#120404] border-t-2 border-[#d82800]/60 text-amber-100'
-    : 'bg-[#0a0a0a] border-t-2 border-[#fcb400]/50 text-white';
+    ? 'bg-[#120404] border-t-2 border-b-4 border-[#d82800] text-amber-100 shadow-[0_6px_0_0_#d82800]'
+    : 'bg-[#0a0a0a] border-t-2 border-b-4 border-[#fcb400] text-white shadow-[0_6px_0_0_rgba(0,0,0,0.65)]';
+
+  // Inactive mobile drawer button styling per theme (retro hard-border card)
+  const mobileInactiveItemClass = isLight
+    ? 'bg-slate-50 text-slate-800 hover:bg-slate-100 border-black'
+    : isUnderground
+    ? 'bg-[#12182b] text-slate-200 hover:bg-[#1a2240] border-[#2038ec]'
+    : isCastle
+    ? 'bg-[#1c0a0a] text-amber-200 hover:bg-[#2c1212] border-[#d82800]'
+    : 'bg-slate-900 text-slate-200 hover:bg-slate-800 border-black';
 
   const focusRingClass = isLight
     ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0050d0] focus-visible:ring-offset-1'
@@ -177,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
     : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcd800] focus-visible:ring-offset-1 focus-visible:ring-offset-black';
 
   return (
-    <header className={`${headerThemeClass} sticky top-0 z-40 select-none`}>
+    <header ref={headerRef} className={`${headerThemeClass} sticky top-0 z-40 select-none`}>
       <div className="h-16 px-3 md:px-5 lg:px-6 flex items-center justify-between gap-2">
         {/* Left: Mario Brand Logo & Desktop/Tablet Navigation */}
         <div className="flex items-center gap-2 md:gap-4 lg:gap-6 min-w-0">
@@ -185,7 +215,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => handleTabClick('landing')}
-            className={`flex items-center space-x-2.5 cursor-pointer group shrink-0 text-left rounded-sm ${focusRingClass}`}
+            className={`flex items-center space-x-2.5 cursor-pointer group shrink-0 text-left ${focusRingClass}`}
             title="Super RenderLab — Title Screen"
             aria-label="Super RenderLab — Go to Title Screen"
           >
@@ -257,8 +287,8 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Center/Right HUD: Score, Coins & Actions */}
         <div className="flex items-center gap-1.5 md:gap-2 lg:gap-3 shrink-0">
-          {/* Mario HUD Display (wide screens to preserve tablet nav breathing room) */}
-          <div className="hidden xl:flex items-center space-x-4 font-arcade text-xs">
+          {/* Mario HUD Display (visible on laptop/desktop lg+; hidden below lg so tablet nav stays clean) */}
+          <div className="hidden lg:flex items-center space-x-3 xl:space-x-4 font-arcade text-xs">
             {/* MARIO & SCORE */}
             <div className="text-center">
               <div className="text-[#e52521] text-[10px] font-arcade" style={{ color: '#e52521' }}>
@@ -432,11 +462,11 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Smooth Collapsible Mobile Navigation Menu */}
+      {/* Smooth Collapsible Mobile Navigation Menu (Overlay — does not alter header height) */}
       <div
         id="mobile-nav-menu"
         aria-hidden={!isMobileMenuOpen}
-        className={`md:hidden grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+        className={`md:hidden absolute top-full left-0 right-0 z-50 grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
           isMobileMenuOpen
             ? 'grid-rows-[1fr] opacity-100'
             : 'grid-rows-[0fr] opacity-0 pointer-events-none'
@@ -456,45 +486,38 @@ export const Header: React.FC<HeaderProps> = ({
                   tabIndex={isMobileMenuOpen ? 0 : -1}
                   onClick={() => handleTabClick(id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full px-3 py-2.5 text-left font-arcade flex items-center justify-between gap-3 transition-all cursor-pointer ${focusRingClass} ${
-                    isActive ? activeClass : inactiveTabClass
+                  className={`mario-btn w-full px-3 py-2.5 text-left font-arcade flex items-center gap-2.5 cursor-pointer ${focusRingClass} ${
+                    isActive ? activeClass : mobileInactiveItemClass
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="flex flex-col min-w-0">
-                      <span className="text-[11px] leading-tight">{label}</span>
-                      <span
-                        className={`text-[9px] font-sans font-medium leading-tight mt-0.5 ${
-                          isActive
-                            ? id === 'progress'
-                              ? 'text-black/80'
-                              : 'text-white/85'
-                            : isLight
-                            ? 'text-slate-500'
-                            : 'text-slate-400'
-                        }`}
-                      >
-                        {description}
-                      </span>
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="flex flex-col min-w-0">
+                    <span className="text-[11px] leading-tight">{label}</span>
+                    <span
+                      className={`text-xs font-pixel leading-tight mt-0.5 ${
+                        isActive
+                          ? id === 'progress'
+                            ? 'text-black/85'
+                            : 'text-white/90'
+                          : isLight
+                          ? 'text-slate-600'
+                          : 'text-slate-300'
+                      }`}
+                    >
+                      {description}
                     </span>
                   </span>
-                  {isActive && (
-                    <span className="text-[8px] px-1.5 py-0.5 border border-current uppercase shrink-0">
-                      Active
-                    </span>
-                  )}
                 </button>
               );
             })}
 
             {/* Mobile Quick Controls (shown only on very small screens where header hides them) */}
-            <div className="sm:hidden pt-2 mt-2 border-t border-current/15 flex items-center gap-2">
+            <div className="sm:hidden pt-2 mt-2 border-t-2 border-current/20 flex items-center gap-2">
               <button
                 type="button"
                 tabIndex={isMobileMenuOpen ? 0 : -1}
                 onClick={handleToggleSound}
-                className={`flex-1 py-2 px-3 border-2 border-black text-[9px] font-arcade flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000] cursor-pointer ${focusRingClass} ${
+                className={`mario-btn flex-1 py-2 px-3 text-[9px] font-arcade flex items-center justify-center gap-1.5 cursor-pointer ${focusRingClass} ${
                   isMuted
                     ? isLight
                       ? 'bg-slate-200 text-slate-700'
@@ -518,7 +541,7 @@ export const Header: React.FC<HeaderProps> = ({
                   marioSound.playJump();
                   toggleTheme();
                 }}
-                className={`flex-1 py-2 px-3 border-2 border-black text-[9px] font-arcade flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000] cursor-pointer ${focusRingClass} ${
+                className={`mario-btn flex-1 py-2 px-3 text-[9px] font-arcade flex items-center justify-center gap-1.5 cursor-pointer ${focusRingClass} ${
                   isUnderground
                     ? 'bg-[#2038ec] text-white'
                     : isCastle
