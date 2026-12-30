@@ -55,10 +55,13 @@ def get_curriculum_challenges() -> List[Dict[str, Any]]:
     return _CURRICULUM_CACHE
 
 
-def find_matching_curriculum_challenge(topic: str, category: Optional[str] = None) -> Optional[Dict[str, Any]]:
+def find_matching_curriculum_challenge(topic: str, category: Optional[str] = None, blueprint_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
     curr = get_curriculum_challenges()
     if not curr:
         return None
+
+    if blueprint_id:
+        return next((copy.deepcopy(c) for c in curr if c.get("id") == blueprint_id), None)
 
     # 1. Match by challenge sequence number e.g. #25 or #1
     m = re.search(r'#(\d+)', topic)
@@ -458,6 +461,7 @@ class LLMService:
         learning_objective: Optional[str] = None,
         custom_prompt: Optional[str] = None,
         category: Optional[str] = None,
+        blueprint_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         system_instruction = (
             "You are an expert Frontend Lead Engineer and educator who creates high-quality coding challenges. "
@@ -525,7 +529,7 @@ class LLMService:
         mode_detail = mode_specs.get(mode, mode_specs["fill_blanks"])
 
         # Check if an authoritative curriculum blueprint matches this topic
-        base_blueprint = find_matching_curriculum_challenge(topic, category)
+        base_blueprint = find_matching_curriculum_challenge(topic, category, blueprint_id)
 
         # If user did NOT specify a custom prompt and we have an authoritative blueprint,
         # we can provide the curated, high-quality, pre-tested challenge immediately!

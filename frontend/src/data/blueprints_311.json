@@ -724,7 +724,7 @@
       "id": "html-accessible-form-002",
       "heading": "#49. Accessible Survey & Registration Form",
       "description": "Build an accessible HTML form with linked <label> elements, fieldset groupings, required input validation, and clear submission states.",
-      "howToResolve": "Use <fieldset> and <legend>. Link all labels via 'for' attribute. Use appropriate input types (text, email, select) with required.",
+      "howToResolve": "Use <fieldset> and <legend>. Link all labels via 'for' attribute. Use appropriate input types (text, email, select) with required. Include a required password input with a linked label and minlength of at least 8.",
       "defaultDifficulty": "easy",
       "defaultMode": "fill_blanks",
       "topics": [
@@ -754,7 +754,7 @@
       "id": "html-semantic-structure-001",
       "heading": "#51. Semantic HTML5 Content Structure",
       "description": "Construct an accessible, semantic HTML5 document layout using <header>, <nav>, <main>, <article>, <section>, and <footer> tags.",
-      "howToResolve": "Use semantic <header> with nested <nav>. Use semantic <main> with nested <article>. Use semantic <footer> for copyright.",
+      "howToResolve": "Use semantic <header> with nested <nav>. Use semantic <main> with nested <article>. Use semantic <footer> for copyright. Include an <aside> for related content.",
       "defaultDifficulty": "easy",
       "defaultMode": "fill_blanks",
       "topics": [
@@ -2226,7 +2226,7 @@
       "id": "css-tooltip-with-hov-4489",
       "heading": "#149. Css Tooltip With Hover Delay Challenge",
       "description": "Build and style an interactive CSS Tooltip with Hover Delay component with clean DOM structure, modern layout, and responsive styles.",
-      "howToResolve": "Add transition on transform and box-shadow. On :hover, shift button translateY(-2px). Add a vibrant box-shadow glow on hover.",
+      "howToResolve": "Add transition on transform and box-shadow. On :hover, shift button translateY(-2px). Add a vibrant box-shadow glow on hover. Hide .tooltip-content initially; reveal it when .tooltip-wrap is hovered or contains keyboard focus.",
       "defaultDifficulty": "easy",
       "defaultMode": "build_component",
       "topics": [
@@ -2256,7 +2256,7 @@
       "id": "build-accordion-card-006",
       "heading": "#151. FAQ Accordion with Animated Expansion",
       "description": "Build an FAQ accordion item. When clicking the question header, the answer panel toggles between collapsed and expanded, and an arrow indicator rotates smoothly.",
-      "howToResolve": "Style .showcase-card with padding, border-radius, and border. Use proper contrast and spacing. Ensure clean modern presentation.",
+      "howToResolve": "Start with the answer collapsed (max-height: 0). Toggle the active class and aria-expanded when the FAQ header is clicked. Animate max-height and expand the answer when active.",
       "defaultDifficulty": "medium",
       "defaultMode": "build_component",
       "topics": [
@@ -2871,7 +2871,7 @@
       "id": "fix-modal-toggle-004",
       "heading": "#192. Buggy Modal Dialog",
       "description": "A developer created a modal dialog, but it has bugs: clicking the 'Open Modal' button doesn't reveal the dialog because of conflicting CSS display rules and missing JavaScript event handling. Inspect and fix the code.",
-      "howToResolve": "Style .showcase-card with padding, border-radius, and border. Use proper contrast and spacing. Ensure clean modern presentation.",
+      "howToResolve": "Modal is hidden initially. Click Open Modal to reveal it. Click Close to hide it again.",
       "defaultDifficulty": "medium",
       "defaultMode": "fix_broken",
       "topics": [
@@ -4388,7 +4388,7 @@
       "id": "js-countdown-timer-007",
       "heading": "#293. Countdown Timer With Pause",
       "description": "Implement a countdown timer in JavaScript using setInterval. Support Start, Pause, and Reset controls with live second decrementing.",
-      "howToResolve": "Start button initiates an interval timer. Pause button clears the running interval. Reset button resets time back to 00:00.",
+      "howToResolve": "Start decrements from 60 once per second. Pause clears the running interval. Reset restores 60.",
       "defaultDifficulty": "medium",
       "defaultMode": "fill_blanks",
       "topics": [
@@ -4402,7 +4402,7 @@
     {
       "id": "js-counter-dom-003",
       "heading": "#294. Interactive Counter Component",
-      "description": "Implement the JavaScript logic for an interactive counter with Increment (+), Decrement (-), and Reset buttons, ensuring the count updates dynamically and changes color when negative.",
+      "description": "Implement the JavaScript logic for an interactive counter with Increment (+), Decrement (-), and Reset buttons, ensuring the count updates dynamically and never goes below zero.",
       "howToResolve": "Clicking '+' increments the count. Clicking '-' decrements count but never below 0. Clicking 'Reset' sets count back to 0.",
       "defaultDifficulty": "medium",
       "defaultMode": "fill_blanks",

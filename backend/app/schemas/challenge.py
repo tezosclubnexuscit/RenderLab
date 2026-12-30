@@ -128,6 +128,7 @@ class SubmissionResponse(BaseModel):
 
 class GenerateChallengeRequest(BaseModel):
     topic: TestDescription = "css flexbox"
+    blueprint_id: Optional[Identifier] = None
     category: Optional[Literal["html", "css", "javascript"]] = None
     difficulty: Literal["easy", "medium", "hard"] = "easy"
     mode: Literal["fill_blanks", "fix_broken", "build_component", "recreate_page"] = "fill_blanks"

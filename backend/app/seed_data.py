@@ -560,107 +560,45 @@ SEED_CHALLENGES = [
 
 
 def seed_database():
-    import os
-    import json
+    """Sync curated content and tests without overwriting generated lessons or attempts."""
+    from pathlib import Path
+    from sqlalchemy.orm import selectinload
+    from .models.database import DeletedCurriculumChallenge
 
-    db = SessionLocal()
-    try:
-        curriculum_file = os.path.join(os.path.dirname(__file__), "data", "curriculum_311.json")
-        if os.path.exists(curriculum_file):
-            with open(curriculum_file, "r", encoding="utf-8") as f:
-                curriculum_data = json.load(f)
-            
-            print(f"Syncing curriculum ({len(curriculum_data)} challenges) from curriculum_311.json...")
-            for c_data in curriculum_data:
-                existing = db.query(ChallengeModel).filter(ChallengeModel.id == c_data["id"]).first()
-                if not existing:
-                    ch = ChallengeModel(
-                        id=c_data["id"],
-                        title=c_data["title"],
-                        description=c_data["description"],
-                        difficulty=c_data["difficulty"],
-                        mode=c_data["mode"],
-                        starter_html=c_data["starter_code"]["html"],
-                        starter_css=c_data["starter_code"]["css"],
-                        starter_js=c_data["starter_code"]["javascript"],
-                        solution_html=c_data.get("solution_code", {}).get("html", ""),
-                        solution_css=c_data.get("solution_code", {}).get("css", ""),
-                        solution_js=c_data.get("solution_code", {}).get("javascript", ""),
-                        estimated_minutes=c_data.get("estimated_minutes", 15),
-                        is_approved=True,
-                    )
-                    ch.topics = c_data["topics"]
-                    ch.requirements = c_data["requirements"]
-                    ch.hints = c_data["hints"]
-                    db.add(ch)
-                    db.flush()
-
-                    for idx, t in enumerate(c_data["tests"]):
-                        tc = TestCaseModel(
-                            challenge_id=ch.id,
-                            test_id=t["test_id"],
-                            description=t["description"],
-                            test_type=t.get("test_type", "dom"),
-                            selector=t.get("selector"),
-                            property_name=t.get("property_name"),
-                            expected_value=t.get("expected_value"),
-                            assertion_code=t.get("assertion_code"),
-                            order_index=idx,
-                        )
-                        db.add(tc)
-                else:
-                    s_curr = (c_data.get("starter_code", {}).get("html") or "").strip()
-                    if s_curr and existing.starter_html != s_curr:
-                        existing.starter_html = s_curr
-                        existing.solution_html = c_data.get("solution_code", {}).get("html", "")
-                        existing.title = c_data["title"]
-                        existing.description = c_data["description"]
-                        existing.requirements = c_data.get("requirements", [])
-                        existing.hints = c_data.get("hints", [])
-            db.commit()
-            print("Curriculum syncing complete!")
-            return
-        
-        # Fallback to SEED_CHALLENGES if curriculum file not found
-        for c_data in SEED_CHALLENGES:
-            existing = db.query(ChallengeModel).filter(ChallengeModel.id == c_data["id"]).first()
-            if not existing:
-                ch = ChallengeModel(
-                    id=c_data["id"],
-                    title=c_data["title"],
-                    description=c_data["description"],
-                    difficulty=c_data["difficulty"],
-                    mode=c_data["mode"],
-                    starter_html=c_data["starter_code"]["html"],
-                    starter_css=c_data["starter_code"]["css"],
-                    starter_js=c_data["starter_code"]["javascript"],
-                    solution_html=c_data.get("solution_code", {}).get("html", ""),
-                    solution_css=c_data.get("solution_code", {}).get("css", ""),
-                    solution_js=c_data.get("solution_code", {}).get("javascript", ""),
-                    estimated_minutes=c_data.get("estimated_minutes", 15),
-                    is_approved=True,
-                )
-                ch.topics = c_data["topics"]
-                ch.requirements = c_data["requirements"]
-                ch.hints = c_data["hints"]
+    curriculum_file = Path(__file__).parent / "data" / "curriculum_311.json"
+    curriculum = json.loads(curriculum_file.read_text(encoding="utf-8")) if curriculum_file.exists() else SEED_CHALLENGES
+    with SessionLocal() as db:
+        deleted = {row.challenge_id for row in db.query(DeletedCurriculumChallenge).all()}
+        existing = {
+            row.id: row for row in db.query(ChallengeModel)
+            .options(selectinload(ChallengeModel.test_cases))
+            .filter(ChallengeModel.id.in_([c["id"] for c in curriculum])).all()
+        }
+        for data in curriculum:
+            if data["id"] in deleted:
+                continue
+            ch = existing.get(data["id"])
+            if ch is None:
+                ch = ChallengeModel(id=data["id"], is_approved=True)
                 db.add(ch)
-                db.flush()
-
-                for idx, t in enumerate(c_data["tests"]):
-                    tc = TestCaseModel(
-                        challenge_id=ch.id,
-                        test_id=t["test_id"],
-                        description=t["description"],
-                        test_type=t.get("test_type", "dom"),
-                        selector=t.get("selector"),
-                        property_name=t.get("property_name"),
-                        expected_value=t.get("expected_value"),
-                        assertion_code=t.get("assertion_code"),
-                        order_index=idx,
-                    )
-                    db.add(tc)
-
+            for field in ("title", "description", "difficulty", "mode", "topics", "requirements", "hints"):
+                setattr(ch, field, data[field])
+            ch.estimated_minutes = data.get("estimated_minutes", 15)
+            for code, prefix in (("starter_code", "starter"), ("solution_code", "solution")):
+                for lang, suffix in (("html", "html"), ("css", "css"), ("javascript", "js")):
+                    setattr(ch, f"{prefix}_{suffix}", data.get(code, {}).get(lang, ""))
+            by_id = {test.test_id: test for test in ch.test_cases}
+            wanted = {test["test_id"] for test in data["tests"]}
+            for test in list(ch.test_cases):
+                if test.test_id not in wanted:
+                    ch.test_cases.remove(test)
+            for idx, test in enumerate(data["tests"]):
+                row = by_id.get(test["test_id"])
+                if row is None:
+                    row = TestCaseModel(test_id=test["test_id"])
+                    ch.test_cases.append(row)
+                for field in ("description", "selector", "property_name", "expected_value", "assertion_code"):
+                    setattr(row, field, test.get(field))
+                row.test_type = test.get("test_type", "dom")
+                row.order_index = idx
         db.commit()
-    finally:
-        db.close()
-

@@ -2176,18 +2176,19 @@
     "requirements": [
       "Use <fieldset> and <legend>.",
       "Link all labels via 'for' attribute.",
-      "Use appropriate input types (text, email, select) with required."
+      "Use appropriate input types (text, email, select) with required.",
+      "Include a required password input with a linked label and minlength of at least 8."
     ],
     "hints": [
       "Ensure each label's 'for' attribute exactly matches the input's 'id'."
     ],
     "starter_code": {
-      "html": "<!-- TODO: Group fields into fieldsets with legends and ensure all inputs have linked labels -->\n<form id=\"practice-form\">\n  <div>Full Name: <input></div>\n  <div>Email: <input></div>\n  <div>Role: <input></div>\n  <button>Save</button>\n</form>",
+      "html": "<!-- TODO: Group fields into fieldsets with legends and ensure all inputs have linked labels -->\n<form id=\"practice-form\">\n  <div>Full Name: <input></div>\n  <div>Email: <input></div>\n  <div>Role: <input></div>\n  <div>Password: <input></div>\n  <button>Save</button>\n</form>",
       "css": "body {\n  margin: 0;\n  padding: 24px;\n  background-color: #0b0f17;\n  color: #f1f5f9;\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;\n  line-height: 1.6;\n}\n* {\n  box-sizing: border-box;\n}\n.site-header, .content-body, .sidebar, .site-footer, form, table, figure, details, dl, \n.telemetry-box, .color-picker-box, .autocomplete-box, #audio-widget, .video-card, dialog, \n.breadcrumb, .specs-box, .science-card, .revision-card, .faq-container, .table-container,\n.tabs-widget, .metrics-panel, .slider-box, .recipe-card, .newsletter-card, .code-showcase,\n.product-catalog, .blog-entry, .dropzone-box, .search-region, .tree-nav, .process-card,\n.playlist-card, .profile-card, .pricing-grid, .glossary-box, .timeline-box, .cart-box,\n.search-results, .metrics-grid, .interview-box, .video-hero, .stepper-widget, .hero-banner,\n.shortcuts-guide, .press-release, .downloads-panel, .share-bar, .file-uploader, .quote-card,\n.confirmation-dialog, .video-container, .contact-card, .modal-card, .product-page, \n.warning-callout, .pagination-bar, .sitemap-nav, .toast-system, .telemetry-dashboard,\n.comments-thread, .syllabus-card {\n  max-width: 650px;\n  margin: 0 auto;\n  background: #1e293b;\n  padding: 24px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);\n}\nh1, h2, h3, h4 { color: #f8fafc; margin-top: 0; }\nh1 { font-size: 1.5rem; }\nh2 { font-size: 1.25rem; }\nh3 { font-size: 1.1rem; }\na { color: #38bdf8; text-decoration: none; font-weight: 500; transition: color 0.15s; }\na:hover { color: #7dd3fc; text-decoration: underline; }\nnav a, ol a { margin-right: 12px; }\ntable { width: 100%; border-collapse: collapse; margin-top: 12px; }\nth, td { padding: 12px 14px; border-bottom: 1px solid #334155; text-align: left; }\nth { background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }\ncaption { font-weight: 700; margin-bottom: 12px; color: #38bdf8; text-align: left; font-size: 1.05rem; }\ntfoot td, tfoot th { font-weight: bold; background: #0f172a; color: #f8fafc; }\ninput, select, textarea {\n  width: 100%;\n  padding: 10px 14px;\n  background: #0f172a;\n  border: 1px solid #334155;\n  color: #f8fafc;\n  border-radius: 6px;\n  margin-top: 6px;\n  margin-bottom: 14px;\n  font-family: inherit;\n  font-size: 0.95rem;\n}\ninput:focus, select:focus, textarea:focus {\n  outline: none;\n  border-color: #38bdf8;\n  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);\n}\ninput[type=\"checkbox\"], input[type=\"radio\"] {\n  width: auto;\n  margin-right: 8px;\n  margin-top: 0;\n  cursor: pointer;\n  accent-color: #22c55e;\n}\ninput[type=\"color\"] {\n  height: 48px;\n  padding: 4px;\n  cursor: pointer;\n}\ninput[type=\"range\"] {\n  accent-color: #38bdf8;\n}\nbutton {\n  background: #22c55e;\n  color: #0b0f17;\n  font-weight: 700;\n  border: none;\n  padding: 10px 20px;\n  border-radius: 6px;\n  cursor: pointer;\n  font-size: 0.95rem;\n  transition: all 0.2s;\n}\nbutton:hover {\n  background: #16a34a;\n  transform: translateY(-1px);\n}\n.btn-secondary, button[type=\"reset\"] {\n  background: #334155;\n  color: #f8fafc;\n  margin-left: 8px;\n}\n.btn-secondary:hover, button[type=\"reset\"]:hover {\n  background: #475569;\n}\n.btn-danger {\n  background: #ef4444;\n  color: #fff;\n}\n.btn-danger:hover {\n  background: #dc2626;\n}\nfieldset {\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 16px 20px;\n  margin-bottom: 16px;\n  background: rgba(15, 23, 42, 0.5);\n}\nlegend {\n  font-weight: 700;\n  color: #38bdf8;\n  padding: 0 8px;\n}\nlabel {\n  font-size: 0.88rem;\n  font-weight: 600;\n  color: #cbd5e1;\n}\ndetails {\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 14px 18px;\n  background: #0f172a;\n  margin-bottom: 10px;\n}\ndetails[open] {\n  border-color: #38bdf8;\n}\nsummary {\n  font-weight: 600;\n  color: #f8fafc;\n  cursor: pointer;\n}\nsummary:hover {\n  color: #38bdf8;\n}\nprogress, meter {\n  width: 100%;\n  height: 20px;\n  margin-top: 6px;\n  margin-bottom: 14px;\n  border-radius: 6px;\n  overflow: hidden;\n}\nprogress {\n  accent-color: #22c55e;\n}\naudio, video {\n  width: 100%;\n  border-radius: 8px;\n  margin-top: 10px;\n}\ndialog {\n  background: #1e293b;\n  color: #f8fafc;\n  border: 1px solid #38bdf8;\n  border-radius: 12px;\n  padding: 24px;\n  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);\n}\nkbd {\n  background: #0f172a;\n  border: 1px solid #475569;\n  border-bottom: 2px solid #64748b;\n  border-radius: 4px;\n  padding: 3px 6px;\n  font-size: 0.85em;\n  font-family: monospace;\n  color: #38bdf8;\n}\nsub, sup {\n  font-size: 0.75em;\n  color: #38bdf8;\n  font-weight: bold;\n}\ndel {\n  color: #ef4444;\n  text-decoration: line-through;\n}\nins {\n  color: #22c55e;\n  text-decoration: underline;\n  font-weight: 600;\n}\npre {\n  background: #0f172a;\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 16px;\n  overflow-x: auto;\n  font-family: monospace;\n}\ncode {\n  font-family: 'Fira Code', monospace;\n  color: #38bdf8;\n}\n.skip-link {\n  position: absolute;\n  top: -50px;\n  left: 10px;\n  background: #38bdf8;\n  color: #0b0f17;\n  padding: 8px 16px;\n  font-weight: bold;\n  border-radius: 4px;\n  z-index: 1000;\n  transition: top 0.2s;\n}\n.skip-link:focus {\n  top: 10px;\n}\nol.breadcrumb, nav.breadcrumb ol, .breadcrumb-list {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\nol.breadcrumb li + li::before, nav.breadcrumb ol li + li::before {\n  content: '/';\n  color: #64748b;\n  margin-right: 8px;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  border-radius: 8px;\n}\n.warning-callout {\n  border-left: 4px solid #f59e0b;\n  background: rgba(245, 158, 11, 0.1);\n  padding: 16px 20px;\n  border-radius: 8px;\n}\n",
       "javascript": "// HTML challenge sandbox"
     },
     "solution_code": {
-      "html": "<form id=\"practice-form\">\n  <fieldset>\n    <legend>Developer Identity</legend>\n    <div class=\"field-row\">\n      <label for=\"full-name\">Full Name</label>\n      <input id=\"full-name\" type=\"text\" required placeholder=\"Jane Doe\">\n    </div>\n    <div class=\"field-row\">\n      <label for=\"user-email\">Email Address</label>\n      <input id=\"user-email\" type=\"email\" required placeholder=\"jane@example.com\">\n    </div>\n    <div class=\"field-row\">\n      <label for=\"user-role\">Primary Specialization</label>\n      <select id=\"user-role\" required>\n        <option value=\"\">Select role...</option>\n        <option value=\"frontend\">Frontend Engineer</option>\n        <option value=\"fullstack\">Full Stack Developer</option>\n        <option value=\"design-engineer\">Design Systems Engineer</option>\n      </select>\n    </div>\n  </fieldset>\n  <button type=\"submit\">Submit Registration</button>\n</form>",
+      "html": "<form id=\"practice-form\">\n  <fieldset>\n    <legend>Developer Identity</legend>\n    <div class=\"field-row\">\n      <label for=\"full-name\">Full Name</label>\n      <input id=\"full-name\" type=\"text\" required placeholder=\"Jane Doe\">\n    </div>\n    <div class=\"field-row\">\n      <label for=\"user-email\">Email Address</label>\n      <input id=\"user-email\" type=\"email\" required placeholder=\"jane@example.com\">\n    </div>\n    <div class=\"field-row\">\n      <label for=\"user-role\">Primary Specialization</label>\n      <select id=\"user-role\" required>\n        <option value=\"\">Select role...</option>\n        <option value=\"frontend\">Frontend Engineer</option>\n        <option value=\"fullstack\">Full Stack Developer</option>\n        <option value=\"design-engineer\">Design Systems Engineer</option>\n      </select>\n    </div>\n    <div class=\"field-row\">\n      <label for=\"user-password\">Password</label>\n      <input id=\"user-password\" type=\"password\" required minlength=\"8\">\n    </div>\n  </fieldset>\n  <button type=\"submit\">Submit Registration</button>\n</form>",
       "css": "body {\n  margin: 0;\n  padding: 24px;\n  background-color: #0b0f17;\n  color: #f1f5f9;\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;\n  line-height: 1.6;\n}\n* {\n  box-sizing: border-box;\n}\n.site-header, .content-body, .sidebar, .site-footer, form, table, figure, details, dl, \n.telemetry-box, .color-picker-box, .autocomplete-box, #audio-widget, .video-card, dialog, \n.breadcrumb, .specs-box, .science-card, .revision-card, .faq-container, .table-container,\n.tabs-widget, .metrics-panel, .slider-box, .recipe-card, .newsletter-card, .code-showcase,\n.product-catalog, .blog-entry, .dropzone-box, .search-region, .tree-nav, .process-card,\n.playlist-card, .profile-card, .pricing-grid, .glossary-box, .timeline-box, .cart-box,\n.search-results, .metrics-grid, .interview-box, .video-hero, .stepper-widget, .hero-banner,\n.shortcuts-guide, .press-release, .downloads-panel, .share-bar, .file-uploader, .quote-card,\n.confirmation-dialog, .video-container, .contact-card, .modal-card, .product-page, \n.warning-callout, .pagination-bar, .sitemap-nav, .toast-system, .telemetry-dashboard,\n.comments-thread, .syllabus-card {\n  max-width: 650px;\n  margin: 0 auto;\n  background: #1e293b;\n  padding: 24px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);\n}\nh1, h2, h3, h4 { color: #f8fafc; margin-top: 0; }\nh1 { font-size: 1.5rem; }\nh2 { font-size: 1.25rem; }\nh3 { font-size: 1.1rem; }\na { color: #38bdf8; text-decoration: none; font-weight: 500; transition: color 0.15s; }\na:hover { color: #7dd3fc; text-decoration: underline; }\nnav a, ol a { margin-right: 12px; }\ntable { width: 100%; border-collapse: collapse; margin-top: 12px; }\nth, td { padding: 12px 14px; border-bottom: 1px solid #334155; text-align: left; }\nth { background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }\ncaption { font-weight: 700; margin-bottom: 12px; color: #38bdf8; text-align: left; font-size: 1.05rem; }\ntfoot td, tfoot th { font-weight: bold; background: #0f172a; color: #f8fafc; }\ninput, select, textarea {\n  width: 100%;\n  padding: 10px 14px;\n  background: #0f172a;\n  border: 1px solid #334155;\n  color: #f8fafc;\n  border-radius: 6px;\n  margin-top: 6px;\n  margin-bottom: 14px;\n  font-family: inherit;\n  font-size: 0.95rem;\n}\ninput:focus, select:focus, textarea:focus {\n  outline: none;\n  border-color: #38bdf8;\n  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);\n}\ninput[type=\"checkbox\"], input[type=\"radio\"] {\n  width: auto;\n  margin-right: 8px;\n  margin-top: 0;\n  cursor: pointer;\n  accent-color: #22c55e;\n}\ninput[type=\"color\"] {\n  height: 48px;\n  padding: 4px;\n  cursor: pointer;\n}\ninput[type=\"range\"] {\n  accent-color: #38bdf8;\n}\nbutton {\n  background: #22c55e;\n  color: #0b0f17;\n  font-weight: 700;\n  border: none;\n  padding: 10px 20px;\n  border-radius: 6px;\n  cursor: pointer;\n  font-size: 0.95rem;\n  transition: all 0.2s;\n}\nbutton:hover {\n  background: #16a34a;\n  transform: translateY(-1px);\n}\n.btn-secondary, button[type=\"reset\"] {\n  background: #334155;\n  color: #f8fafc;\n  margin-left: 8px;\n}\n.btn-secondary:hover, button[type=\"reset\"]:hover {\n  background: #475569;\n}\n.btn-danger {\n  background: #ef4444;\n  color: #fff;\n}\n.btn-danger:hover {\n  background: #dc2626;\n}\nfieldset {\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 16px 20px;\n  margin-bottom: 16px;\n  background: rgba(15, 23, 42, 0.5);\n}\nlegend {\n  font-weight: 700;\n  color: #38bdf8;\n  padding: 0 8px;\n}\nlabel {\n  font-size: 0.88rem;\n  font-weight: 600;\n  color: #cbd5e1;\n}\ndetails {\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 14px 18px;\n  background: #0f172a;\n  margin-bottom: 10px;\n}\ndetails[open] {\n  border-color: #38bdf8;\n}\nsummary {\n  font-weight: 600;\n  color: #f8fafc;\n  cursor: pointer;\n}\nsummary:hover {\n  color: #38bdf8;\n}\nprogress, meter {\n  width: 100%;\n  height: 20px;\n  margin-top: 6px;\n  margin-bottom: 14px;\n  border-radius: 6px;\n  overflow: hidden;\n}\nprogress {\n  accent-color: #22c55e;\n}\naudio, video {\n  width: 100%;\n  border-radius: 8px;\n  margin-top: 10px;\n}\ndialog {\n  background: #1e293b;\n  color: #f8fafc;\n  border: 1px solid #38bdf8;\n  border-radius: 12px;\n  padding: 24px;\n  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);\n}\nkbd {\n  background: #0f172a;\n  border: 1px solid #475569;\n  border-bottom: 2px solid #64748b;\n  border-radius: 4px;\n  padding: 3px 6px;\n  font-size: 0.85em;\n  font-family: monospace;\n  color: #38bdf8;\n}\nsub, sup {\n  font-size: 0.75em;\n  color: #38bdf8;\n  font-weight: bold;\n}\ndel {\n  color: #ef4444;\n  text-decoration: line-through;\n}\nins {\n  color: #22c55e;\n  text-decoration: underline;\n  font-weight: 600;\n}\npre {\n  background: #0f172a;\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 16px;\n  overflow-x: auto;\n  font-family: monospace;\n}\ncode {\n  font-family: 'Fira Code', monospace;\n  color: #38bdf8;\n}\n.skip-link {\n  position: absolute;\n  top: -50px;\n  left: 10px;\n  background: #38bdf8;\n  color: #0b0f17;\n  padding: 8px 16px;\n  font-weight: bold;\n  border-radius: 4px;\n  z-index: 1000;\n  transition: top 0.2s;\n}\n.skip-link:focus {\n  top: 10px;\n}\nol.breadcrumb, nav.breadcrumb ol, .breadcrumb-list {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\nol.breadcrumb li + li::before, nav.breadcrumb ol li + li::before {\n  content: '/';\n  color: #64748b;\n  margin-right: 8px;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  border-radius: 8px;\n}\n.warning-callout {\n  border-left: 4px solid #f59e0b;\n  background: rgba(245, 158, 11, 0.1);\n  padding: 16px 20px;\n  border-radius: 8px;\n}\n",
       "javascript": ""
     },
@@ -2316,7 +2317,8 @@
     "requirements": [
       "Use semantic <header> with nested <nav>.",
       "Use semantic <main> with nested <article>.",
-      "Use semantic <footer> for copyright."
+      "Use semantic <footer> for copyright.",
+      "Include an <aside> for related content."
     ],
     "hints": [
       "Replace .top-bar with <header>, .menu with <nav>, .body-content with <main>, and .footer-bar with <footer>."
@@ -2327,7 +2329,7 @@
       "javascript": "// HTML challenge sandbox"
     },
     "solution_code": {
-      "html": "<div class=\"site-wrapper\">\n  <header class=\"top-bar\">\n    <h1>RenderLab Documentation</h1>\n    <nav class=\"menu\"><a href=\"#intro\">Intro</a><a href=\"#quickstart\">Quickstart</a></nav>\n  </header>\n  <main class=\"body-content\">\n    <article class=\"main-article\">\n      <h2>Getting Started with Semantics</h2>\n      <p>Semantic markup enhances accessibility, SEO ranking, and code maintainability.</p>\n    </article>\n  </main>\n  <footer class=\"footer-bar\">&copy; 2026 RenderLab Documentation Suite</footer>\n</div>",
+      "html": "<div class=\"site-wrapper\">\n  <header class=\"top-bar\">\n    <h1>RenderLab Documentation</h1>\n    <nav class=\"menu\"><a href=\"#intro\">Intro</a><a href=\"#quickstart\">Quickstart</a></nav>\n  </header>\n  <main class=\"body-content\">\n    <article class=\"main-article\">\n      <h2>Getting Started with Semantics</h2>\n      <p>Semantic markup enhances accessibility, SEO ranking, and code maintainability.</p>\n    </article>\n    <aside><h3>Related documentation</h3><p>Explore the quickstart next.</p></aside>\n  </main>\n  <footer class=\"footer-bar\">&copy; 2026 RenderLab Documentation Suite</footer>\n</div>",
       "css": "body {\n  margin: 0;\n  padding: 24px;\n  background-color: #0b0f17;\n  color: #f1f5f9;\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;\n  line-height: 1.6;\n}\n* {\n  box-sizing: border-box;\n}\n.site-header, .content-body, .sidebar, .site-footer, form, table, figure, details, dl, \n.telemetry-box, .color-picker-box, .autocomplete-box, #audio-widget, .video-card, dialog, \n.breadcrumb, .specs-box, .science-card, .revision-card, .faq-container, .table-container,\n.tabs-widget, .metrics-panel, .slider-box, .recipe-card, .newsletter-card, .code-showcase,\n.product-catalog, .blog-entry, .dropzone-box, .search-region, .tree-nav, .process-card,\n.playlist-card, .profile-card, .pricing-grid, .glossary-box, .timeline-box, .cart-box,\n.search-results, .metrics-grid, .interview-box, .video-hero, .stepper-widget, .hero-banner,\n.shortcuts-guide, .press-release, .downloads-panel, .share-bar, .file-uploader, .quote-card,\n.confirmation-dialog, .video-container, .contact-card, .modal-card, .product-page, \n.warning-callout, .pagination-bar, .sitemap-nav, .toast-system, .telemetry-dashboard,\n.comments-thread, .syllabus-card {\n  max-width: 650px;\n  margin: 0 auto;\n  background: #1e293b;\n  padding: 24px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);\n}\nh1, h2, h3, h4 { color: #f8fafc; margin-top: 0; }\nh1 { font-size: 1.5rem; }\nh2 { font-size: 1.25rem; }\nh3 { font-size: 1.1rem; }\na { color: #38bdf8; text-decoration: none; font-weight: 500; transition: color 0.15s; }\na:hover { color: #7dd3fc; text-decoration: underline; }\nnav a, ol a { margin-right: 12px; }\ntable { width: 100%; border-collapse: collapse; margin-top: 12px; }\nth, td { padding: 12px 14px; border-bottom: 1px solid #334155; text-align: left; }\nth { background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }\ncaption { font-weight: 700; margin-bottom: 12px; color: #38bdf8; text-align: left; font-size: 1.05rem; }\ntfoot td, tfoot th { font-weight: bold; background: #0f172a; color: #f8fafc; }\ninput, select, textarea {\n  width: 100%;\n  padding: 10px 14px;\n  background: #0f172a;\n  border: 1px solid #334155;\n  color: #f8fafc;\n  border-radius: 6px;\n  margin-top: 6px;\n  margin-bottom: 14px;\n  font-family: inherit;\n  font-size: 0.95rem;\n}\ninput:focus, select:focus, textarea:focus {\n  outline: none;\n  border-color: #38bdf8;\n  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);\n}\ninput[type=\"checkbox\"], input[type=\"radio\"] {\n  width: auto;\n  margin-right: 8px;\n  margin-top: 0;\n  cursor: pointer;\n  accent-color: #22c55e;\n}\ninput[type=\"color\"] {\n  height: 48px;\n  padding: 4px;\n  cursor: pointer;\n}\ninput[type=\"range\"] {\n  accent-color: #38bdf8;\n}\nbutton {\n  background: #22c55e;\n  color: #0b0f17;\n  font-weight: 700;\n  border: none;\n  padding: 10px 20px;\n  border-radius: 6px;\n  cursor: pointer;\n  font-size: 0.95rem;\n  transition: all 0.2s;\n}\nbutton:hover {\n  background: #16a34a;\n  transform: translateY(-1px);\n}\n.btn-secondary, button[type=\"reset\"] {\n  background: #334155;\n  color: #f8fafc;\n  margin-left: 8px;\n}\n.btn-secondary:hover, button[type=\"reset\"]:hover {\n  background: #475569;\n}\n.btn-danger {\n  background: #ef4444;\n  color: #fff;\n}\n.btn-danger:hover {\n  background: #dc2626;\n}\nfieldset {\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 16px 20px;\n  margin-bottom: 16px;\n  background: rgba(15, 23, 42, 0.5);\n}\nlegend {\n  font-weight: 700;\n  color: #38bdf8;\n  padding: 0 8px;\n}\nlabel {\n  font-size: 0.88rem;\n  font-weight: 600;\n  color: #cbd5e1;\n}\ndetails {\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 14px 18px;\n  background: #0f172a;\n  margin-bottom: 10px;\n}\ndetails[open] {\n  border-color: #38bdf8;\n}\nsummary {\n  font-weight: 600;\n  color: #f8fafc;\n  cursor: pointer;\n}\nsummary:hover {\n  color: #38bdf8;\n}\nprogress, meter {\n  width: 100%;\n  height: 20px;\n  margin-top: 6px;\n  margin-bottom: 14px;\n  border-radius: 6px;\n  overflow: hidden;\n}\nprogress {\n  accent-color: #22c55e;\n}\naudio, video {\n  width: 100%;\n  border-radius: 8px;\n  margin-top: 10px;\n}\ndialog {\n  background: #1e293b;\n  color: #f8fafc;\n  border: 1px solid #38bdf8;\n  border-radius: 12px;\n  padding: 24px;\n  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);\n}\nkbd {\n  background: #0f172a;\n  border: 1px solid #475569;\n  border-bottom: 2px solid #64748b;\n  border-radius: 4px;\n  padding: 3px 6px;\n  font-size: 0.85em;\n  font-family: monospace;\n  color: #38bdf8;\n}\nsub, sup {\n  font-size: 0.75em;\n  color: #38bdf8;\n  font-weight: bold;\n}\ndel {\n  color: #ef4444;\n  text-decoration: line-through;\n}\nins {\n  color: #22c55e;\n  text-decoration: underline;\n  font-weight: 600;\n}\npre {\n  background: #0f172a;\n  border: 1px solid #334155;\n  border-radius: 8px;\n  padding: 16px;\n  overflow-x: auto;\n  font-family: monospace;\n}\ncode {\n  font-family: 'Fira Code', monospace;\n  color: #38bdf8;\n}\n.skip-link {\n  position: absolute;\n  top: -50px;\n  left: 10px;\n  background: #38bdf8;\n  color: #0b0f17;\n  padding: 8px 16px;\n  font-weight: bold;\n  border-radius: 4px;\n  z-index: 1000;\n  transition: top 0.2s;\n}\n.skip-link:focus {\n  top: 10px;\n}\nol.breadcrumb, nav.breadcrumb ol, .breadcrumb-list {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\nol.breadcrumb li + li::before, nav.breadcrumb ol li + li::before {\n  content: '/';\n  color: #64748b;\n  margin-right: 8px;\n}\nimg {\n  max-width: 100%;\n  height: auto;\n  border-radius: 8px;\n}\n.warning-callout {\n  border-left: 4px solid #f59e0b;\n  background: rgba(245, 158, 11, 0.1);\n  padding: 16px 20px;\n  border-radius: 8px;\n}\n",
       "javascript": ""
     },
@@ -2789,12 +2791,12 @@
     "tests": [
       {
         "test_id": "test-html-033-structure",
-        "description": "Verify DOM structure for #60. Template Tag for Reusable Client Markup",
+        "description": "Reusable markup is inside an inert template",
         "test_type": "dom",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.querySelector('template#card-template .user-card'))",
+        "assertion_code": "Boolean(document.querySelector('template#card-template')?.content.querySelector('.user-card') && !document.querySelector('.user-card'))",
         "order_index": 0
       }
     ]
@@ -4589,12 +4591,12 @@
     "tests": [
       {
         "test_id": "test-html-085-structure",
-        "description": "Verify DOM structure for #100. Dynamic Content Slot with Template",
+        "description": "Reusable markup is inside an inert template",
         "test_type": "dom",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.querySelector('template#toast-template .toast-card'))",
+        "assertion_code": "Boolean(document.querySelector('template#toast-template')?.content.querySelector('.toast-card') && !document.querySelector('.toast-card'))",
         "order_index": 0
       }
     ]
@@ -4862,12 +4864,12 @@
     "tests": [
       {
         "test_id": "test-css-004-styles",
-        "description": "Verifies computed CSS rules for Sticky Header with Backdrop Blur",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -4908,12 +4910,12 @@
     "tests": [
       {
         "test_id": "test-css-005-styles",
-        "description": "Verifies computed CSS rules for Interactive Glow Card with Scale",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -4954,12 +4956,12 @@
     "tests": [
       {
         "test_id": "test-css-006-styles",
-        "description": "Verifies computed CSS rules for Vibrant Gradient Text with Background-Clip",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -5000,12 +5002,12 @@
     "tests": [
       {
         "test_id": "test-css-008-styles",
-        "description": "Verifies computed CSS rules for Pulsing Online Status Badge",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5046,12 +5048,12 @@
     "tests": [
       {
         "test_id": "test-css-009-styles",
-        "description": "Verifies computed CSS rules for Responsive 16:9 Aspect Ratio Container",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5092,12 +5094,12 @@
     "tests": [
       {
         "test_id": "test-css-011-styles",
-        "description": "Verifies computed CSS rules for Single-Line Text Truncation with Ellipsis",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5138,12 +5140,12 @@
     "tests": [
       {
         "test_id": "test-css-013-styles",
-        "description": "Verifies computed CSS rules for Custom Styled WebKit Scrollbar",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5184,12 +5186,12 @@
     "tests": [
       {
         "test_id": "test-css-016-styles",
-        "description": "Verifies computed CSS rules for Zebra-Striped Table Rows",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5230,12 +5232,12 @@
     "tests": [
       {
         "test_id": "test-css-019-styles",
-        "description": "Verifies computed CSS rules for Avatar Stack Group with Negative Margins",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5276,12 +5278,12 @@
     "tests": [
       {
         "test_id": "test-css-021-rules",
-        "description": "Verifies CSS styles for Horizontal Scroll Snap Gallery",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5322,12 +5324,12 @@
     "tests": [
       {
         "test_id": "test-css-022-rules",
-        "description": "Verifies CSS styles for Custom Accent-Color Form Controls",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5414,12 +5416,12 @@
     "tests": [
       {
         "test_id": "test-css-027-rules",
-        "description": "Verifies CSS styles for CSS Variable Theme Switcher",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5460,12 +5462,12 @@
     "tests": [
       {
         "test_id": "test-css-031-rules",
-        "description": "Verifies CSS styles for Animated Border Gradient Glow",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -5552,12 +5554,12 @@
     "tests": [
       {
         "test_id": "test-css-036-rules",
-        "description": "Verifies CSS styles for Numbered Steps Flow with Counter",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5644,12 +5646,12 @@
     "tests": [
       {
         "test_id": "test-css-041-rules",
-        "description": "Verifies CSS styles for Image Darkening Hover Zoom Effect",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -5690,12 +5692,12 @@
     "tests": [
       {
         "test_id": "test-css-042-rules",
-        "description": "Verifies CSS styles for Animated Underline on Link Hover",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -5736,12 +5738,12 @@
     "tests": [
       {
         "test_id": "test-css-046-rules",
-        "description": "Verifies CSS styles for Modern Drop Shadow with Multiple Layers",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -5828,12 +5830,12 @@
     "tests": [
       {
         "test_id": "test-css-051-rules",
-        "description": "Verifies CSS styles for Drop Cap Paragraph Styling",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5874,12 +5876,12 @@
     "tests": [
       {
         "test_id": "test-css-052-rules",
-        "description": "Verifies CSS styles for Custom Checkbox with Checkmark Icon",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5920,12 +5922,12 @@
     "tests": [
       {
         "test_id": "test-css-056-rules",
-        "description": "Verifies CSS styles for Status Banner with Left Accent Border",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -5966,12 +5968,12 @@
     "tests": [
       {
         "test_id": "test-css-057-rules",
-        "description": "Verifies CSS styles for Skeleton Avatar and Text Group",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6012,12 +6014,12 @@
     "tests": [
       {
         "test_id": "test-css-061-rules",
-        "description": "Verifies CSS styles for CSS Only Dropdown Menu",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6058,12 +6060,12 @@
     "tests": [
       {
         "test_id": "test-css-062-rules",
-        "description": "Verifies CSS styles for Chat Bubble with Tail Arrow",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6104,12 +6106,12 @@
     "tests": [
       {
         "test_id": "test-css-066-rules",
-        "description": "Verifies CSS styles for Button Ripple Effect Simulation",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -6150,12 +6152,12 @@
     "tests": [
       {
         "test_id": "test-css-067-rules",
-        "description": "Verifies CSS styles for Card with Diagonal Cut Corner",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6196,12 +6198,12 @@
     "tests": [
       {
         "test_id": "test-css-071-rules",
-        "description": "Verifies CSS styles for Badge Counter with Super-Script Positioning",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6288,12 +6290,12 @@
     "tests": [
       {
         "test_id": "test-css-076-rules",
-        "description": "Verifies CSS styles for Product Card with Floating Quick-View",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6334,12 +6336,12 @@
     "tests": [
       {
         "test_id": "test-css-077-rules",
-        "description": "Verifies CSS styles for Testimonial Card with Large Quote Mark",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6380,12 +6382,12 @@
     "tests": [
       {
         "test_id": "test-css-081-rules",
-        "description": "Verifies CSS styles for Card with Inset Top Highlight Border",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6426,12 +6428,12 @@
     "tests": [
       {
         "test_id": "test-css-082-rules",
-        "description": "Verifies CSS styles for Modern Tag Cloud with Pill Hover",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -6472,12 +6474,12 @@
     "tests": [
       {
         "test_id": "test-css-086-rules",
-        "description": "Verifies CSS styles for Custom File Input Dropzone Styling",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6564,12 +6566,12 @@
     "tests": [
       {
         "test_id": "test-css-091-rules",
-        "description": "Verifies CSS styles for Segmented Control Button Group",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -6656,12 +6658,12 @@
     "tests": [
       {
         "test_id": "test-css-096-rules",
-        "description": "Verifies CSS styles for Circular Avatar with Status Indicator Ring",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6702,12 +6704,12 @@
     "tests": [
       {
         "test_id": "test-css-097-rules",
-        "description": "Verifies CSS styles for CSS Marquee Continuous Text Ticker",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -6763,7 +6765,7 @@
         "selector": ".gallery-container",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const el = document.querySelector('.gallery-container'); return el && window.getComputedStyle(el).gap === '16px'; })()",
+        "assertion_code": "(() => { const el = document.querySelector('.cards-grid'); return el && window.getComputedStyle(el).gap === '16px'; })()",
         "order_index": 1
       }
     ]
@@ -6805,42 +6807,42 @@
     "tests": [
       {
         "test_id": "test-btn-exists",
-        "description": "Button element exists with class 'glow-button'",
+        "description": "Action button exists",
         "test_type": "css",
         "selector": ".glow-button",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "Boolean(document.querySelector('button.action-btn'))",
         "order_index": 0
       },
       {
         "test_id": "test-btn-transition",
-        "description": "Button has a transition rule defined",
+        "description": "Button transitions transform and shadow",
         "test_type": "css",
         "selector": ".glow-button",
         "property_name": "transition",
         "expected_value": null,
-        "assertion_code": "(() => { const btn = document.querySelector('.glow-button'); if (!btn) return false; const tr = window.getComputedStyle(btn).transition; return tr && tr.length > 0 && !tr.includes('none 0s'); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()",
         "order_index": 1
       },
       {
         "test_id": "test-btn-hover-rule",
-        "description": "CSS stylesheet includes hover rule for .glow-button:hover",
+        "description": "Hover rule adds a glow",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const styles = Array.from(document.querySelectorAll('style')).map(s => s.textContent).join(' '); return styles.includes('.glow-button:hover') && styles.includes('box-shadow'); })()",
+        "assertion_code": "(() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })()",
         "order_index": 2
       },
       {
         "test_id": "test-btn-transform-hover",
-        "description": "CSS hover rule applies transform: scale",
+        "description": "Hover rule lifts the button 2px",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const styles = Array.from(document.querySelectorAll('style')).map(s => s.textContent).join(' '); return styles.includes('scale('); })()",
+        "assertion_code": "(() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()",
         "order_index": 3
       }
     ]
@@ -6862,51 +6864,52 @@
     "requirements": [
       "Add transition on transform and box-shadow.",
       "On :hover, shift button translateY(-2px).",
-      "Add a vibrant box-shadow glow on hover."
+      "Add a vibrant box-shadow glow on hover.",
+      "Hide .tooltip-content initially; reveal it when .tooltip-wrap is hovered or contains keyboard focus."
     ],
     "hints": [
       "Inspect the DOM structure and CSS styles for Css Tooltip With Hover Delay.",
       "Use event listeners to handle user interaction dynamically."
     ],
     "starter_code": {
-      "html": "<div class=\"btn-showcase\">\n  <button class=\"action-btn\">Launch Workspace</button>\n</div>",
+      "html": "<div class=\"btn-showcase tooltip-wrap\">\n  <button class=\"action-btn\" aria-describedby=\"tip\">Launch Workspace</button>\n  <span id=\"tip\" class=\"tooltip-content\" role=\"tooltip\">Open your workspace</span>\n</div>",
       "css": "body { margin: 0; padding: 40px; background: #0b0f17; text-align: center; }\n/* TODO: Add smooth hover transition and neon glow shadow */\n.action-btn {\n  background: #2563eb;\n  color: white;\n  border: none;\n  padding: 14px 28px;\n  font-size: 16px;\n  font-weight: 700;\n  border-radius: 8px;\n  cursor: pointer;\n}\n",
       "javascript": "// CSS styling challenge"
     },
     "solution_code": {
-      "html": "<div class=\"btn-showcase\">\n  <button class=\"action-btn\">Launch Workspace</button>\n</div>",
-      "css": "body { margin: 0; padding: 40px; background: #0b0f17; text-align: center; }\n.action-btn {\n  background: linear-gradient(135deg, #3b82f6, #6366f1);\n  color: white;\n  border: none;\n  padding: 14px 28px;\n  font-size: 16px;\n  font-weight: 700;\n  border-radius: 8px;\n  cursor: pointer;\n  transition: transform 0.25s ease, box-shadow 0.25s ease;\n}\n.action-btn:hover {\n  transform: translateY(-2px);\n  box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);\n}\n",
+      "html": "<div class=\"btn-showcase tooltip-wrap\">\n  <button class=\"action-btn\" aria-describedby=\"tip\">Launch Workspace</button>\n  <span id=\"tip\" class=\"tooltip-content\" role=\"tooltip\">Open your workspace</span>\n</div>",
+      "css": "body { margin: 0; padding: 40px; background: #0b0f17; text-align: center; }\n.action-btn {\n  background: linear-gradient(135deg, #3b82f6, #6366f1);\n  color: white;\n  border: none;\n  padding: 14px 28px;\n  font-size: 16px;\n  font-weight: 700;\n  border-radius: 8px;\n  cursor: pointer;\n  transition: transform 0.25s ease, box-shadow 0.25s ease;\n}\n.action-btn:hover {\n  transform: translateY(-2px);\n  box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);\n}\n\n.tooltip-wrap { position: relative; display: inline-block; }\n.tooltip-content { position: absolute; top: 100%; left: 0; background: #1e293b; color: white; padding: 8px; visibility: hidden; }\n.tooltip-wrap:hover .tooltip-content, .tooltip-wrap:focus-within .tooltip-content { visibility: visible; }\n",
       "javascript": ""
     },
     "tests": [
       {
         "test_id": "test-card-rendered",
-        "description": "Component card is rendered with title",
+        "description": "Tooltip is accessible and initially hidden",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "(() => {const tip=document.querySelector('#tip[role=tooltip]'); return tip && document.querySelector('[aria-describedby=tip]') && getComputedStyle(tip).visibility==='hidden';})()",
         "order_index": 0
       },
       {
         "test_id": "test-action-click",
-        "description": "Clicking button updates output text to 'Completed!'",
+        "description": "Tooltip appears on hover and keyboard focus",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const btn = document.getElementById('action-btn'); const out = document.getElementById('output-box'); btn.click(); return out.textContent.trim() === 'Completed!'; })()",
+        "assertion_code": "(() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".tooltip-wrap:hover .tooltip-content\") && (r.style.visibility==='visible')); })() && (() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".tooltip-wrap:focus-within .tooltip-content\") && (r.style.visibility==='visible')); })()",
         "order_index": 1
       },
       {
         "test_id": "test-styling-applied",
-        "description": "Card has background color and padding applied",
+        "description": "Button transitions, lifts, and glows",
         "test_type": "css",
         "selector": ".component-card",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.component-card'); return c && window.getComputedStyle(c).padding !== '0px'; })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 2
       }
     ]
@@ -6962,7 +6965,7 @@
         "selector": ".navbar",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const nav = document.querySelector('.navbar'); return nav && window.getComputedStyle(nav).justifyContent === 'space-between'; })()",
+        "assertion_code": "(() => { const nav = document.querySelector('.nav-container'); return nav && window.getComputedStyle(nav).justifyContent === 'space-between'; })()",
         "order_index": 1
       },
       {
@@ -6972,7 +6975,7 @@
         "selector": ".navbar",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const nav = document.querySelector('.navbar'); return nav && window.getComputedStyle(nav).alignItems === 'center'; })()",
+        "assertion_code": "(() => { const nav = document.querySelector('.nav-container'); return nav && window.getComputedStyle(nav).alignItems === 'center'; })()",
         "order_index": 2
       },
       {
@@ -6982,7 +6985,7 @@
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "document.querySelectorAll('.nav-links li a').length === 3",
+        "assertion_code": "document.querySelectorAll('.nav-links a').length === 3",
         "order_index": 3
       }
     ]
@@ -7002,52 +7005,52 @@
     "estimated_minutes": 15,
     "is_approved": true,
     "requirements": [
-      "Style .showcase-card with padding, border-radius, and border.",
-      "Use proper contrast and spacing.",
-      "Ensure clean modern presentation."
+      "Start with the answer collapsed (max-height: 0).",
+      "Toggle the active class and aria-expanded when the FAQ header is clicked.",
+      "Animate max-height and expand the answer when active."
     ],
     "hints": [
       "Add a click event listener to #faq-header that calls item.classList.toggle('active')."
     ],
     "starter_code": {
-      "html": "<div class=\"showcase-card\">\n  <h2>FAQ Accordion with Animated Expansion</h2>\n  <p>Practice modern CSS styling, layout calculations, and smooth transitions.</p>\n</div>",
-      "css": "body { margin: 0; padding: 32px; background: #0b0f17; color: #fff; font-family: sans-serif; }\n/* TODO: Style .showcase-card with modern CSS */\n.showcase-card {\n  max-width: 500px;\n  margin: 0 auto;\n}\n",
-      "javascript": "// CSS styling challenge"
+      "html": "<div id=\"faq-item\"><button id=\"faq-header\" aria-expanded=\"false\" aria-controls=\"faq-answer\">What is RenderLab?</button><div id=\"faq-answer\"><p>A web practice suite.</p></div></div>",
+      "css": "body {padding: 24px; font-family: sans-serif;} /* TODO: collapse and animate the answer */",
+      "javascript": "// TODO: toggle active and aria-expanded when the header is clicked"
     },
     "solution_code": {
-      "html": "<div class=\"showcase-card\">\n  <h2>FAQ Accordion with Animated Expansion</h2>\n  <p>Practice modern CSS styling, layout calculations, and smooth transitions.</p>\n</div>",
-      "css": "body { margin: 0; padding: 32px; background: #0b0f17; color: #fff; font-family: sans-serif; }\n.showcase-card {\n  max-width: 500px;\n  margin: 0 auto;\n  background: #1e293b;\n  padding: 28px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);\n}\n.showcase-card h2 { margin-top: 0; color: #38bdf8; }\n.showcase-card p { color: #94a3b8; line-height: 1.6; margin-bottom: 0; }\n",
-      "javascript": ""
+      "html": "<div id=\"faq-item\"><button id=\"faq-header\" aria-expanded=\"false\" aria-controls=\"faq-answer\">What is RenderLab?</button><div id=\"faq-answer\"><p>A web practice suite.</p></div></div>",
+      "css": "body {padding: 24px; font-family: sans-serif;} #faq-item {max-width: 480px; border: 1px solid #64748b; padding: 16px; border-radius: 8px;} #faq-answer {max-height: 0; overflow: hidden; transition: max-height .25s ease;} #faq-item.active #faq-answer {max-height: 200px;}",
+      "javascript": "const item=document.getElementById('faq-item'); const header=document.getElementById('faq-header'); header.addEventListener('click',()=>header.setAttribute('aria-expanded',String(item.classList.toggle('active'))));"
     },
     "tests": [
       {
         "test_id": "test-accordion-init",
-        "description": "Accordion item starts without 'active' class",
+        "description": "Answer starts collapsed and header aria-expanded is false",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => {const a=document.getElementById('faq-answer'); return a && getComputedStyle(a).maxHeight==='0px' && document.getElementById('faq-header')?.getAttribute('aria-expanded')==='false';})()",
         "order_index": 0
       },
       {
         "test_id": "test-accordion-toggle-open",
-        "description": "Clicking header adds 'active' class to accordion item",
+        "description": "Click header expands answer and updates accessibility state",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { document.getElementById('faq-header').click(); return document.getElementById('faq-item').classList.contains('active'); })()",
+        "assertion_code": "(() => {const h=document.getElementById('faq-header'); h.click(); return document.getElementById('faq-item').classList.contains('active') && h.getAttribute('aria-expanded')==='true';})()",
         "order_index": 1
       },
       {
         "test_id": "test-accordion-toggle-close",
-        "description": "Clicking header again removes 'active' class",
+        "description": "Click again collapses answer and clears expanded state",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { document.getElementById('faq-header').click(); return !document.getElementById('faq-item').classList.contains('active'); })()",
+        "assertion_code": "(() => {const h=document.getElementById('faq-header'); h.click(); return !document.getElementById('faq-item').classList.contains('active') && h.getAttribute('aria-expanded')==='false';})()",
         "order_index": 2
       }
     ]
@@ -7180,12 +7183,12 @@
     "tests": [
       {
         "test_id": "test-css-010-styles",
-        "description": "Verifies computed CSS rules for Fluid Headline Typography with Clamp",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7226,12 +7229,12 @@
     "tests": [
       {
         "test_id": "test-css-012-styles",
-        "description": "Verifies computed CSS rules for Multi-Line Text Truncation with Line Clamp",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7272,12 +7275,12 @@
     "tests": [
       {
         "test_id": "test-css-014-styles",
-        "description": "Verifies computed CSS rules for Glassmorphism Frosted Glass Panel",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7318,12 +7321,12 @@
     "tests": [
       {
         "test_id": "test-css-015-styles",
-        "description": "Verifies computed CSS rules for CSS Tooltip Using ::after Pseudo-Element",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7364,12 +7367,12 @@
     "tests": [
       {
         "test_id": "test-css-017-styles",
-        "description": "Verifies computed CSS rules for Pure CSS Toggle Switch",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7456,12 +7459,12 @@
     "tests": [
       {
         "test_id": "test-css-023-rules",
-        "description": "Verifies CSS styles for Neumorphic Soft UI Button",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -7502,12 +7505,12 @@
     "tests": [
       {
         "test_id": "test-css-024-rules",
-        "description": "Verifies CSS styles for Ribbon Corner Sale Badge",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7548,12 +7551,12 @@
     "tests": [
       {
         "test_id": "test-css-028-rules",
-        "description": "Verifies CSS styles for Animated Hamburger Menu Icon",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7594,12 +7597,12 @@
     "tests": [
       {
         "test_id": "test-css-029-rules",
-        "description": "Verifies CSS styles for Focus-Visible Accessible Ring",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7640,12 +7643,12 @@
     "tests": [
       {
         "test_id": "test-css-033-rules",
-        "description": "Verifies CSS styles for Parallax Card Tilt Perspective",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7732,12 +7735,12 @@
     "tests": [
       {
         "test_id": "test-css-038-rules",
-        "description": "Verifies CSS styles for Custom Radio Card Selector",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7824,12 +7827,12 @@
     "tests": [
       {
         "test_id": "test-css-043-rules",
-        "description": "Verifies CSS styles for Badge Pill with Dot Indicator",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -7870,12 +7873,12 @@
     "tests": [
       {
         "test_id": "test-css-044-rules",
-        "description": "Verifies CSS styles for Radial Gradient Glow Background",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -8008,12 +8011,12 @@
     "tests": [
       {
         "test_id": "test-css-053-rules",
-        "description": "Verifies CSS styles for Price Tag with Slanted Notch",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8100,12 +8103,12 @@
     "tests": [
       {
         "test_id": "test-css-058-rules",
-        "description": "Verifies CSS styles for Hover Reveal Hidden Action Buttons",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -8192,12 +8195,12 @@
     "tests": [
       {
         "test_id": "test-css-063-rules",
-        "description": "Verifies CSS styles for Timeline Vertical Node Connector",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8284,12 +8287,12 @@
     "tests": [
       {
         "test_id": "test-css-068-rules",
-        "description": "Verifies CSS styles for Smooth Accordion Open with Max-Height",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8330,12 +8333,12 @@
     "tests": [
       {
         "test_id": "test-css-069-rules",
-        "description": "Verifies CSS styles for Stacked Card Elevation Levels",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8376,12 +8379,12 @@
     "tests": [
       {
         "test_id": "test-css-073-rules",
-        "description": "Verifies CSS styles for Backdrop Filter Modal Overlay",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8422,12 +8425,12 @@
     "tests": [
       {
         "test_id": "test-css-074-rules",
-        "description": "Verifies CSS styles for Gradient Outline Button on Hover",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -8468,12 +8471,12 @@
     "tests": [
       {
         "test_id": "test-css-078-rules",
-        "description": "Verifies CSS styles for Custom Range Slider Thumb and Track",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8514,12 +8517,12 @@
     "tests": [
       {
         "test_id": "test-css-079-rules",
-        "description": "Verifies CSS styles for Horizontal Stepper Indicator with Connector Line",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8560,12 +8563,12 @@
     "tests": [
       {
         "test_id": "test-css-083-rules",
-        "description": "Verifies CSS styles for Video Thumbnail with Play Icon Overlay",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8606,12 +8609,12 @@
     "tests": [
       {
         "test_id": "test-css-084-rules",
-        "description": "Verifies CSS styles for Dashboard KPI Metric Card with Trend Arrow",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8698,12 +8701,12 @@
     "tests": [
       {
         "test_id": "test-css-089-rules",
-        "description": "Verifies CSS styles for Pure CSS Tooltip with Arrow Pointer",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8744,12 +8747,12 @@
     "tests": [
       {
         "test_id": "test-css-093-rules",
-        "description": "Verifies CSS styles for Badge Ribbon with Folded Corners",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8790,12 +8793,12 @@
     "tests": [
       {
         "test_id": "test-css-094-rules",
-        "description": "Verifies CSS styles for Modern Pricing Card with Popular Tag",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8882,12 +8885,12 @@
     "tests": [
       {
         "test_id": "test-css-099-rules",
-        "description": "Verifies CSS styles for Collapsible Sidebar with Icon Only State",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -8907,53 +8910,53 @@
     "estimated_minutes": 10,
     "is_approved": true,
     "requirements": [
-      "Style .showcase-card with padding, border-radius, and border.",
-      "Use proper contrast and spacing.",
-      "Ensure clean modern presentation."
+      "Modal is hidden initially.",
+      "Click Open Modal to reveal it.",
+      "Click Close to hide it again."
     ],
     "hints": [
       "In openBtn event listener, use modal.classList.remove('hidden') instead of add.",
       "Add a click listener to closeBtn that adds the 'hidden' class back to modal."
     ],
     "starter_code": {
-      "html": "<div class=\"showcase-card\">\n  <h2>Buggy Modal Dialog</h2>\n  <p>Practice modern CSS styling, layout calculations, and smooth transitions.</p>\n</div>",
-      "css": "body { margin: 0; padding: 32px; background: #0b0f17; color: #fff; font-family: sans-serif; }\n/* TODO: Style .showcase-card with modern CSS */\n.showcase-card {\n  max-width: 500px;\n  margin: 0 auto;\n}\n",
-      "javascript": "// CSS styling challenge"
+      "html": "<button id=\"open-btn\">Open Modal</button><div id=\"modal-overlay\" class=\"hidden\" role=\"dialog\" aria-label=\"Example dialog\"><div class=\"modal-card\">Modal content <button id=\"close-btn\">Close</button></div></div>",
+      "css": "body {padding: 24px; font-family: sans-serif;} #modal-overlay {position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center;} .modal-card {background: white; color: black; padding: 24px; border-radius: 8px;} #modal-overlay.hidden {display: none;}",
+      "javascript": "const modal=document.getElementById('modal-overlay'); const openBtn=document.getElementById('open-btn'); const closeBtn=document.getElementById('close-btn'); openBtn.addEventListener('click',()=>modal.classList.add('hidden')); // TODO: wire the close button"
     },
     "solution_code": {
-      "html": "<div class=\"showcase-card\">\n  <h2>Buggy Modal Dialog</h2>\n  <p>Practice modern CSS styling, layout calculations, and smooth transitions.</p>\n</div>",
-      "css": "body { margin: 0; padding: 32px; background: #0b0f17; color: #fff; font-family: sans-serif; }\n.showcase-card {\n  max-width: 500px;\n  margin: 0 auto;\n  background: #1e293b;\n  padding: 28px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);\n}\n.showcase-card h2 { margin-top: 0; color: #38bdf8; }\n.showcase-card p { color: #94a3b8; line-height: 1.6; margin-bottom: 0; }\n",
-      "javascript": ""
+      "html": "<button id=\"open-btn\">Open Modal</button><div id=\"modal-overlay\" class=\"hidden\" role=\"dialog\" aria-label=\"Example dialog\"><div class=\"modal-card\">Modal content <button id=\"close-btn\">Close</button></div></div>",
+      "css": "body {padding: 24px; font-family: sans-serif;} #modal-overlay {position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center;} .modal-card {background: white; color: black; padding: 24px; border-radius: 8px;} #modal-overlay.hidden {display: none;}",
+      "javascript": "const modal=document.getElementById('modal-overlay'); const openBtn=document.getElementById('open-btn'); const closeBtn=document.getElementById('close-btn'); openBtn.addEventListener('click',()=>modal.classList.remove('hidden')); closeBtn.addEventListener('click',()=>modal.classList.add('hidden'));"
     },
     "tests": [
       {
         "test_id": "test-modal-init-hidden",
-        "description": "Modal starts in hidden state",
+        "description": "Modal starts hidden",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "getComputedStyle(document.getElementById('modal-overlay')).display==='none'",
         "order_index": 0
       },
       {
         "test_id": "test-modal-open-click",
-        "description": "Clicking '#open-btn' removes 'hidden' class and reveals modal",
+        "description": "Open button shows modal",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { document.getElementById('open-btn').click(); return !document.getElementById('modal-overlay').classList.contains('hidden'); })()",
+        "assertion_code": "(() => {document.getElementById('open-btn').click(); return getComputedStyle(document.getElementById('modal-overlay')).display!=='none';})()",
         "order_index": 1
       },
       {
         "test_id": "test-modal-close-click",
-        "description": "Clicking '#close-btn' hides the modal again",
+        "description": "Close button hides modal",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { document.getElementById('close-btn').click(); return document.getElementById('modal-overlay').classList.contains('hidden'); })()",
+        "assertion_code": "(() => {document.getElementById('close-btn').click(); return getComputedStyle(document.getElementById('modal-overlay')).display==='none';})()",
         "order_index": 2
       }
     ]
@@ -9040,12 +9043,12 @@
     "tests": [
       {
         "test_id": "test-css-025-rules",
-        "description": "Verifies CSS styles for Circular Progress Ring with SVG Stroke",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9132,12 +9135,12 @@
     "tests": [
       {
         "test_id": "test-css-035-rules",
-        "description": "Verifies CSS styles for Breadcrumb Separator with CSS Slash",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9224,12 +9227,12 @@
     "tests": [
       {
         "test_id": "test-css-045-rules",
-        "description": "Verifies CSS styles for Conic Gradient Color Wheel",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -9270,12 +9273,12 @@
     "tests": [
       {
         "test_id": "test-css-050-rules",
-        "description": "Verifies CSS styles for Smooth Page Scrolling Behavior",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9316,12 +9319,12 @@
     "tests": [
       {
         "test_id": "test-css-055-rules",
-        "description": "Verifies CSS styles for Gradient Border Using Mask",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -9362,12 +9365,12 @@
     "tests": [
       {
         "test_id": "test-css-060-rules",
-        "description": "Verifies CSS styles for Sidebar Collapse with CSS Transition",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9408,12 +9411,12 @@
     "tests": [
       {
         "test_id": "test-css-065-rules",
-        "description": "Verifies CSS styles for Interactive Star Rating with Hover",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -9454,12 +9457,12 @@
     "tests": [
       {
         "test_id": "test-css-070-rules",
-        "description": "Verifies CSS styles for Animated Download Progress Bar",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9546,12 +9549,12 @@
     "tests": [
       {
         "test_id": "test-css-080-rules",
-        "description": "Verifies CSS styles for Interactive Expandable Search Bar",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9638,12 +9641,12 @@
     "tests": [
       {
         "test_id": "test-css-090-rules",
-        "description": "Verifies CSS styles for Glowing Input Border on Active Focus",
+        "description": "Button transitions transform and shadow, lifts 2px and glows on hover",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const b = document.querySelector('.action-btn'); return Boolean(b); })()",
+        "assertion_code": "((() => { const el=document.querySelector('.action-btn'); if(!el) return false; const s=getComputedStyle(el); const p=s.transitionProperty.split(',').map(x=>x.trim()); const d=s.transitionDuration.split(',').map(parseFloat); return ['transform','box-shadow'].every(k=>p.some((v,i)=>(v===k||v==='all')&&d[i%d.length]>0)); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.transform.replace(/\\s/g,'').includes('translateY(-2px)'))); })()) && ((() => { const rules=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}); return rules.some(r=>r.selectorText?.split(',').map(s=>s.trim()).includes(\".action-btn:hover\") && (r.style.boxShadow && r.style.boxShadow!=='none')); })())",
         "order_index": 0
       }
     ]
@@ -9684,12 +9687,12 @@
     "tests": [
       {
         "test_id": "test-css-095-rules",
-        "description": "Verifies CSS styles for Dark Mode Inverted Color Scheme Variables",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -9730,12 +9733,12 @@
     "tests": [
       {
         "test_id": "test-css-100-rules",
-        "description": "Verifies CSS styles for Animated Success Checkmark Ring",
+        "description": "Card has padding, rounded corners, and visible border",
         "test_type": "css",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const c = document.querySelector('.showcase-card'); return Boolean(c); })()",
+        "assertion_code": "(() => { const el=document.querySelector('.showcase-card'); if(!el) return false; const s=getComputedStyle(el); return parseFloat(s.paddingTop)>0 && parseFloat(s.borderTopLeftRadius)>0 && parseFloat(s.borderTopWidth)>0 && !['none','hidden'].includes(s.borderTopStyle); })()",
         "order_index": 0
       }
     ]
@@ -10143,12 +10146,12 @@
     "tests": [
       {
         "test_id": "test-js-016-interaction",
-        "description": "Verifies interactive DOM state for Live Digital Clock with 12/24h Mode",
+        "description": "Start advances time, Pause holds it, Reset restores the initial display",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.getElementById('timer-display') && document.getElementById('btn-start') && document.getElementById('btn-pause'))",
+        "assertion_code": "(async () => { const d=document.getElementById('timer-display'), start=document.getElementById('btn-start'), pause=document.getElementById('btn-pause'), reset=document.getElementById('btn-reset'); if(!d||!start||!pause||!reset) return false; const initial=d.textContent.trim(); start.click(); await new Promise(r=>setTimeout(r,1150)); const after=d.textContent.trim(); pause.click(); await new Promise(r=>setTimeout(r,1150)); const stable=d.textContent.trim()===after; reset.click(); return after!==initial && stable && d.textContent.trim()===initial; })()",
         "order_index": 0
       }
     ]
@@ -10649,12 +10652,12 @@
     "tests": [
       {
         "test_id": "test-js-046-interaction",
-        "description": "Verifies logic and DOM reactivity for Pomodoro Work/Break Cycle Timer",
+        "description": "Start advances time, Pause holds it, Reset restores the initial display",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.getElementById('timer-display') && document.getElementById('btn-start') && document.getElementById('btn-pause'))",
+        "assertion_code": "(async () => { const d=document.getElementById('timer-display'), start=document.getElementById('btn-start'), pause=document.getElementById('btn-pause'), reset=document.getElementById('btn-reset'); if(!d||!start||!pause||!reset) return false; const initial=d.textContent.trim(); start.click(); await new Promise(r=>setTimeout(r,1150)); const after=d.textContent.trim(); pause.click(); await new Promise(r=>setTimeout(r,1150)); const stable=d.textContent.trim()===after; reset.click(); return after!==initial && stable && d.textContent.trim()===initial; })()",
         "order_index": 0
       }
     ]
@@ -11845,12 +11848,12 @@
     "tests": [
       {
         "test_id": "test-js-010-interaction",
-        "description": "Verifies interactive DOM state for Precise Stopwatch with Milliseconds",
+        "description": "Start advances time, Pause holds it, Reset restores the initial display",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.getElementById('timer-display') && document.getElementById('btn-start') && document.getElementById('btn-pause'))",
+        "assertion_code": "(async () => { const d=document.getElementById('timer-display'), start=document.getElementById('btn-start'), pause=document.getElementById('btn-pause'), reset=document.getElementById('btn-reset'); if(!d||!start||!pause||!reset) return false; const initial=d.textContent.trim(); start.click(); await new Promise(r=>setTimeout(r,1150)); const after=d.textContent.trim(); pause.click(); await new Promise(r=>setTimeout(r,1150)); const stable=d.textContent.trim()===after; reset.click(); return after!==initial && stable && d.textContent.trim()===initial; })()",
         "order_index": 0
       }
     ]
@@ -13572,43 +13575,43 @@
     "estimated_minutes": 15,
     "is_approved": true,
     "requirements": [
-      "Start button initiates an interval timer.",
-      "Pause button clears the running interval.",
-      "Reset button resets time back to 00:00."
+      "Start decrements from 60 once per second.",
+      "Pause clears the running interval.",
+      "Reset restores 60."
     ],
     "hints": [
       "Use setInterval to decrement the seconds variable.",
       "Use clearInterval(timerId) to pause and reset."
     ],
     "starter_code": {
-      "html": "<div class=\"timer-widget\">\n  <div id=\"timer-display\" class=\"time-readout\">00:00</div>\n  <div class=\"actions\">\n    <button id=\"btn-start\" class=\"btn-green\">Start</button>\n    <button id=\"btn-pause\" class=\"btn-amber\">Pause</button>\n    <button id=\"btn-reset\" class=\"btn-slate\">Reset</button>\n  </div>\n</div>",
+      "html": "<div class=\"timer-widget\">\n  <div id=\"timer-display\" class=\"time-readout\">60</div>\n  <div class=\"actions\">\n    <button id=\"btn-start\" class=\"btn-green\">Start</button>\n    <button id=\"btn-pause\" class=\"btn-amber\">Pause</button>\n    <button id=\"btn-reset\" class=\"btn-slate\">Reset</button>\n  </div>\n</div>",
       "css": "body {\n  margin: 0;\n  padding: 24px;\n  background-color: #0b0f17;\n  color: #f1f5f9;\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n}\n.counter-widget, .timer-widget, .modal-demo, .filter-widget, .star-rating, .interactive-widget {\n  max-width: 480px;\n  margin: 20px auto;\n  background: #1e293b;\n  padding: 24px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  text-align: center;\n}\nbutton { cursor: pointer; border-radius: 6px; font-weight: 600; }\n.ctrl-btn { width: 44px; height: 44px; font-size: 20px; background: #38bdf8; color: #0b0f17; border: none; margin: 0 12px; }\n.reset-btn { display: block; margin: 16px auto 0; background: #334155; color: #fff; border: none; padding: 6px 16px; font-size: 13px; }\n#counter-value, #timer-display { font-size: 40px; font-weight: 800; font-family: monospace; display: inline-block; min-width: 60px; color: #38bdf8; }\n.time-readout { font-size: 48px; color: #38bdf8; margin-bottom: 16px; }\n.btn-green { background: #22c55e; color: #0b0f17; border: none; padding: 10px 18px; margin: 4px; }\n.btn-amber { background: #f59e0b; color: #0b0f17; border: none; padding: 10px 18px; margin: 4px; }\n.btn-slate { background: #475569; color: #fff; border: none; padding: 10px 18px; margin: 4px; }\n.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; }\n.dialog-card { background: #1e293b; padding: 24px; border-radius: 8px; border: 1px solid #334155; max-width: 400px; text-align: center; }\n.primary-btn { background: #38bdf8; color: #0b0f17; border: none; padding: 10px 20px; font-size: 14px; }\n.close-btn { background: #ef4444; color: #fff; border: none; padding: 8px 16px; margin-top: 12px; }\n.star { font-size: 32px; color: #475569; cursor: pointer; transition: color 0.2s; }\n.star.active { color: #f59e0b; }\n.star:hover { color: #fbbf24; }\n#search-input, #action-input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 6px; box-sizing: border-box; margin-bottom: 12px; }\n#items-list { list-style: none; padding: 0; margin: 0; text-align: left; }\n#items-list li { padding: 10px; border-bottom: 1px solid #334155; }\n.result-box { margin-top: 16px; padding: 12px; background: #0f172a; border-radius: 6px; border: 1px dashed #334155; color: #94a3b8; }\n.result-box.success { color: #22c55e; border-color: #22c55e; }\n",
-      "javascript": "// TODO: Implement timer using setInterval and clearInterval\nlet timerId = null;\nlet seconds = 0;\nconst display = document.getElementById('timer-display');\n"
+      "javascript": "// TODO: Implement timer using setInterval and clearInterval\nlet timerId = null;\nlet seconds = 60;\nconst display = document.getElementById('timer-display');\n"
     },
     "solution_code": {
-      "html": "<div class=\"timer-widget\">\n  <div id=\"timer-display\" class=\"time-readout\">00:00</div>\n  <div class=\"actions\">\n    <button id=\"btn-start\" class=\"btn-green\">Start</button>\n    <button id=\"btn-pause\" class=\"btn-amber\">Pause</button>\n    <button id=\"btn-reset\" class=\"btn-slate\">Reset</button>\n  </div>\n</div>",
+      "html": "<div class=\"timer-widget\">\n  <div id=\"timer-display\" class=\"time-readout\">60</div>\n  <div class=\"actions\">\n    <button id=\"btn-start\" class=\"btn-green\">Start</button>\n    <button id=\"btn-pause\" class=\"btn-amber\">Pause</button>\n    <button id=\"btn-reset\" class=\"btn-slate\">Reset</button>\n  </div>\n</div>",
       "css": "body {\n  margin: 0;\n  padding: 24px;\n  background-color: #0b0f17;\n  color: #f1f5f9;\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n}\n.counter-widget, .timer-widget, .modal-demo, .filter-widget, .star-rating, .interactive-widget {\n  max-width: 480px;\n  margin: 20px auto;\n  background: #1e293b;\n  padding: 24px;\n  border-radius: 12px;\n  border: 1px solid #334155;\n  text-align: center;\n}\nbutton { cursor: pointer; border-radius: 6px; font-weight: 600; }\n.ctrl-btn { width: 44px; height: 44px; font-size: 20px; background: #38bdf8; color: #0b0f17; border: none; margin: 0 12px; }\n.reset-btn { display: block; margin: 16px auto 0; background: #334155; color: #fff; border: none; padding: 6px 16px; font-size: 13px; }\n#counter-value, #timer-display { font-size: 40px; font-weight: 800; font-family: monospace; display: inline-block; min-width: 60px; color: #38bdf8; }\n.time-readout { font-size: 48px; color: #38bdf8; margin-bottom: 16px; }\n.btn-green { background: #22c55e; color: #0b0f17; border: none; padding: 10px 18px; margin: 4px; }\n.btn-amber { background: #f59e0b; color: #0b0f17; border: none; padding: 10px 18px; margin: 4px; }\n.btn-slate { background: #475569; color: #fff; border: none; padding: 10px 18px; margin: 4px; }\n.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; }\n.dialog-card { background: #1e293b; padding: 24px; border-radius: 8px; border: 1px solid #334155; max-width: 400px; text-align: center; }\n.primary-btn { background: #38bdf8; color: #0b0f17; border: none; padding: 10px 20px; font-size: 14px; }\n.close-btn { background: #ef4444; color: #fff; border: none; padding: 8px 16px; margin-top: 12px; }\n.star { font-size: 32px; color: #475569; cursor: pointer; transition: color 0.2s; }\n.star.active { color: #f59e0b; }\n.star:hover { color: #fbbf24; }\n#search-input, #action-input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 6px; box-sizing: border-box; margin-bottom: 12px; }\n#items-list { list-style: none; padding: 0; margin: 0; text-align: left; }\n#items-list li { padding: 10px; border-bottom: 1px solid #334155; }\n.result-box { margin-top: 16px; padding: 12px; background: #0f172a; border-radius: 6px; border: 1px dashed #334155; color: #94a3b8; }\n.result-box.success { color: #22c55e; border-color: #22c55e; }\n",
-      "javascript": "let timerId = null;\nlet seconds = 0;\nconst display = document.getElementById('timer-display');\n\nfunction render() {\n  const m = String(Math.floor(seconds / 60)).padStart(2, '0');\n  const s = String(seconds % 60).padStart(2, '0');\n  display.textContent = `${m}:${s}`;\n}\n\ndocument.getElementById('btn-start').addEventListener('click', () => {\n  if (!timerId) {\n    timerId = setInterval(() => {\n      seconds++;\n      render();\n    }, 1000);\n  }\n});\n\ndocument.getElementById('btn-pause').addEventListener('click', () => {\n  clearInterval(timerId);\n  timerId = null;\n});\n\ndocument.getElementById('btn-reset').addEventListener('click', () => {\n  clearInterval(timerId);\n  timerId = null;\n  seconds = 0;\n  render();\n});\n"
+      "javascript": "let timerId = null;\nlet seconds = 60;\nconst display = document.getElementById('timer-display');\n\nfunction render() {\n  display.textContent = String(seconds);\n}\n\ndocument.getElementById('btn-start').addEventListener('click', () => {\n  if (!timerId) {\n    timerId = setInterval(() => {\n      seconds = Math.max(0, seconds - 1);\n      render();\n    }, 1000);\n  }\n});\n\ndocument.getElementById('btn-pause').addEventListener('click', () => {\n  clearInterval(timerId);\n  timerId = null;\n});\n\ndocument.getElementById('btn-reset').addEventListener('click', () => {\n  clearInterval(timerId);\n  timerId = null;\n  seconds = 60;\n  render();\n});\n"
     },
     "tests": [
       {
         "test_id": "test-timer-init",
-        "description": "Timer initializes with 60",
+        "description": "Countdown begins at 60",
         "test_type": "javascript",
         "selector": "#timer-display",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.getElementById('timer-display') && document.getElementById('btn-start') && document.getElementById('btn-pause'))",
+        "assertion_code": "document.getElementById('timer-display')?.textContent.trim()==='60'",
         "order_index": 0
       },
       {
         "test_id": "test-timer-start-click",
-        "description": "Start, Pause, and Reset buttons exist",
+        "description": "Start decrements, Pause holds, Reset restores 60",
         "test_type": "dom",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.getElementById('btn-start') && document.getElementById('btn-pause') && document.getElementById('btn-reset'))",
+        "assertion_code": "(async () => { const d=document.getElementById('timer-display'), start=document.getElementById('btn-start'), pause=document.getElementById('btn-pause'), reset=document.getElementById('btn-reset'); if(!d||!start||!pause||!reset) return false; const initial=d.textContent.trim(); start.click(); await new Promise(r=>setTimeout(r,1150)); const after=d.textContent.trim(); pause.click(); await new Promise(r=>setTimeout(r,1150)); const stable=d.textContent.trim()===after; reset.click(); return Number(after)<Number(initial) && stable && d.textContent.trim()===initial; })()",
         "order_index": 1
       }
     ]
@@ -13616,7 +13619,7 @@
   {
     "id": "js-counter-dom-003",
     "title": "#294. Interactive Counter Component",
-    "description": "Implement the JavaScript logic for an interactive counter with Increment (+), Decrement (-), and Reset buttons, ensuring the count updates dynamically and changes color when negative.",
+    "description": "Implement the JavaScript logic for an interactive counter with Increment (+), Decrement (-), and Reset buttons, ensuring the count updates dynamically and never goes below zero.",
     "difficulty": "medium",
     "topics": [
       "javascript",
@@ -13633,8 +13636,8 @@
       "Clicking 'Reset' sets count back to 0."
     ],
     "hints": [
-      "Use document.getElementById('count-display').textContent = count.",
-      "Use element.classList.toggle('count-negative', count < 0) or an if-else block."
+      "Update #counter-value.textContent after each click.",
+      "Use Math.max(0, count - 1) to clamp the count."
     ],
     "starter_code": {
       "html": "<div class=\"counter-widget\">\n  <button id=\"btn-dec\" class=\"ctrl-btn\">-</button>\n  <span id=\"counter-value\">0</span>\n  <button id=\"btn-inc\" class=\"ctrl-btn\">+</button>\n  <button id=\"btn-reset\" class=\"reset-btn\">Reset</button>\n</div>",
@@ -13649,42 +13652,42 @@
     "tests": [
       {
         "test_id": "test-counter-init",
-        "description": "Counter initializes with value 0",
+        "description": "Counter initializes at zero",
         "test_type": "javascript",
         "selector": "#count-display",
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const v = document.getElementById('counter-value'); const inc = document.getElementById('btn-inc'); const dec = document.getElementById('btn-dec'); if (!v || !inc || !dec) return false; inc.click(); inc.click(); const after = v.textContent === '2'; dec.click(); return after && v.textContent === '1'; })()",
+        "assertion_code": "document.getElementById('counter-value')?.textContent.trim()==='0'",
         "order_index": 0
       },
       {
         "test_id": "test-counter-increment",
-        "description": "Clicking '+' increases count to 1",
+        "description": "Increment updates display to one",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const btn = document.getElementById('btn-inc'); const disp = document.getElementById('count-display'); btn.click(); return disp.textContent.trim() === '1'; })()",
+        "assertion_code": "(() => {document.getElementById('btn-inc').click(); return document.getElementById('counter-value').textContent.trim()==='1';})()",
         "order_index": 1
       },
       {
         "test_id": "test-counter-decrement-negative",
-        "description": "Clicking '-' past zero applies 'count-negative' class",
+        "description": "Decrement stops at zero",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const btnDec = document.getElementById('btn-dec'); const disp = document.getElementById('count-display'); btnDec.click(); btnDec.click(); return Number(disp.textContent.trim()) < 0 && disp.classList.contains('count-negative'); })()",
+        "assertion_code": "(() => {const b=document.getElementById('btn-dec'); b.click(); b.click(); return document.getElementById('counter-value').textContent.trim()==='0';})()",
         "order_index": 2
       },
       {
         "test_id": "test-counter-reset",
-        "description": "Clicking 'Reset' resets count to 0 and removes negative class",
+        "description": "Reset changes a nonzero counter to zero",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "(() => { const btnRst = document.getElementById('btn-reset'); const disp = document.getElementById('count-display'); btnRst.click(); return disp.textContent.trim() === '0' && !disp.classList.contains('count-negative'); })()",
+        "assertion_code": "(() => {document.getElementById('btn-inc').click(); document.getElementById('btn-reset').click(); return document.getElementById('counter-value').textContent.trim()==='0';})()",
         "order_index": 3
       }
     ]
@@ -13863,12 +13866,12 @@
     "tests": [
       {
         "test_id": "test-js-035-interaction",
-        "description": "Verifies logic and DOM reactivity for Countdown Timer with Confetti Trigger",
+        "description": "Start advances time, Pause holds it, Reset restores the initial display",
         "test_type": "javascript",
         "selector": null,
         "property_name": null,
         "expected_value": null,
-        "assertion_code": "Boolean(document.getElementById('timer-display') && document.getElementById('btn-start') && document.getElementById('btn-pause'))",
+        "assertion_code": "(async () => { const d=document.getElementById('timer-display'), start=document.getElementById('btn-start'), pause=document.getElementById('btn-pause'), reset=document.getElementById('btn-reset'); if(!d||!start||!pause||!reset) return false; const initial=d.textContent.trim(); start.click(); await new Promise(r=>setTimeout(r,1150)); const after=d.textContent.trim(); pause.click(); await new Promise(r=>setTimeout(r,1150)); const stable=d.textContent.trim()===after; reset.click(); return after!==initial && stable && d.textContent.trim()===initial; })()",
         "order_index": 0
       }
     ]

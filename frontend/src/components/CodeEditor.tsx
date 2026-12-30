@@ -108,12 +108,12 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     : 'flex flex-col h-full bg-[#000000] border-x-4 border-black';
 
   const headerClass = isLight
-    ? 'h-11 bg-slate-100 border-b-2 border-black px-3 flex items-center justify-between text-slate-900 select-none'
+    ? 'bg-slate-100 border-black text-slate-900'
     : isUnderground
-    ? 'h-11 bg-[#050710] border-b-2 border-[#2038ec] px-3 flex items-center justify-between text-slate-100 select-none'
+    ? 'bg-[#050710] border-[#2038ec] text-slate-100'
     : isCastle
-    ? 'h-11 bg-[#080202] border-b-2 border-[#d82800] px-3 flex items-center justify-between text-amber-100 select-none'
-    : 'h-11 bg-black border-b-2 border-black px-3 flex items-center justify-between text-white select-none';
+    ? 'bg-[#080202] border-[#d82800] text-amber-100'
+    : 'bg-black border-black text-white';
 
   const inactiveTabClass = isLight
     ? 'bg-white text-slate-700 border-slate-300 hover:text-black hover:border-black font-bold'
@@ -134,7 +134,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   return (
     <div className={containerClass}>
       {/* Editor Header Bar */}
-      <div className={headerClass}>
+      <div className={`min-h-11 shrink-0 border-b-2 px-3 py-1 flex flex-wrap items-center gap-x-2 gap-y-1 select-none ${headerClass}`}>
         {/* Arcade Style Tabs */}
         <div className="flex items-center space-x-1.5">
           <button
@@ -175,7 +175,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center space-x-2">
+        <div className="ml-auto flex items-center space-x-2">
           {/* Run Preview CTA */}
           <button
             onClick={() => {

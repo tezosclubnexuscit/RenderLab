@@ -28,7 +28,7 @@ import { useTheme } from '../context/ThemeContext';
 
 interface WorkspaceProps {
   challenge: Challenge;
-  onChallengeSolved: () => void;
+  onChallengeSolved: () => void | Promise<void>;
   llmConfig: LLMConfig | null;
   /** When true, shows a subtle loading overlay while the new challenge is fetching */
   loading?: boolean;
@@ -128,9 +128,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       setLastSubmission(response);
       setAttempts((prev) => [response, ...prev]);
 
-      if (response.status === 'passed') {
-        onChallengeSolved();
-      }
+      await onChallengeSolved();
     } catch (err: any) {
       alert(`Submission failed: ${err.message}`);
     } finally {
@@ -238,7 +236,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white';
 
   return (
-    <div className={`h-[calc(100vh-4rem)] flex flex-col md:flex-row overflow-hidden relative ${workspaceRootBg}`}>
+    <div className={`md:h-[calc(100vh-4rem)] flex flex-col md:flex-row md:overflow-hidden relative ${workspaceRootBg}`}>
       {/* Subtle overlay when switching challenges */}
       {loading && (
         <div className="absolute inset-0 z-40 bg-black/60 flex items-center justify-center pointer-events-none">
@@ -250,7 +248,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       )}
 
       {/* ================= LEFT PANEL (Challenge Description & Specs) ================= */}
-      <div className={`w-full md:w-[32%] lg:w-[28%] flex flex-col h-full shrink-0 ${leftPanelClass}`}>
+      <div className={`w-full md:w-[32%] lg:w-[28%] flex flex-col md:h-full shrink-0 ${leftPanelClass}`}>
         {/* Challenge Header */}
         <div className={`p-3 space-y-2 ${leftHeaderClass}`}>
           <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
@@ -599,7 +597,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       </div>
 
       {/* ================= CENTER PANEL (Code Editor) ================= */}
-      <div className="flex-1 flex flex-col h-full min-w-0">
+      <div className="flex-1 flex flex-col min-h-[480px] md:min-h-0 md:h-full min-w-0">
         <CodeEditor
           html={html}
           css={css}
@@ -611,7 +609,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       </div>
 
       {/* ================= RIGHT PANEL (Live Preview & Test Results) ================= */}
-      <div className={`w-full md:w-[35%] lg:w-[34%] flex flex-col h-full shrink-0 ${rightPanelClass}`}>
+      <div className={`w-full md:w-[35%] lg:w-[34%] flex flex-col md:h-full shrink-0 ${rightPanelClass}`}>
         {/* Right Tab Switcher */}
         <div className={`h-11 px-3 flex items-center justify-between select-none ${rightHeaderClass}`}>
           <div className="flex items-center space-x-1.5">
@@ -647,7 +645,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         </div>
 
         {/* Tab View */}
-        <div className="flex-1 h-full overflow-hidden relative">
+        <div className="flex-1 min-h-[420px] md:min-h-0 md:h-full overflow-hidden relative">
           <div className={`h-full ${rightTab === 'preview' ? 'block' : 'hidden'}`}>
             <LivePreview
               ref={previewRef}

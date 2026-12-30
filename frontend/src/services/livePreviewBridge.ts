@@ -32,24 +32,26 @@ export function livePreviewBridge(parentOrigin: string, documentNonce: string): 
         relay('error', [event.message + ' at line ' + event.lineno]);
       });
 
-      window.addEventListener('message', (event) => {
+      window.addEventListener('message', async (event) => {
         if (event.source !== parentWindow || event.origin !== parentOrigin) return;
         const request = event.data;
         if (request?.type !== 'RUN_TESTS' || request.documentNonce !== documentNonce) return;
 
-        const results = request.tests.map((test) => {
+        const results = [];
+        for (const test of request.tests) {
           try {
             if (test.assertion_code) {
-              const assertion = evaluate('document', 'window', 'return Boolean(' + test.assertion_code + ');');
-              const passed = assertion(document, window);
-              return { passed, message: passed ? 'Test assertion verified' : 'Assertion returned false' };
+              const assertion = evaluate('document', 'window', 'return (' + test.assertion_code + ');');
+              const passed = Boolean(await assertion(document, window));
+              results.push({ passed, message: passed ? 'Test assertion verified' : 'Assertion returned false' });
+              continue;
             }
             const passed = Boolean(test.selector && document.querySelector(test.selector));
-            return { passed, message: passed ? 'Test assertion verified' : 'Element not found in DOM' };
+            results.push({ passed, message: passed ? 'Test assertion verified' : 'Element not found in DOM' });
           } catch (error) {
-            return { passed: false, message: 'Execution error: ' + String(error?.message ?? error) };
+            results.push({ passed: false, message: 'Execution error: ' + String(error?.message ?? error) });
           }
-        });
+        }
         send({ type: 'TEST_RESULTS', documentNonce, nonce: request.nonce, results }, parentOrigin);
       });
 

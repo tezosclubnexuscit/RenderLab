@@ -1,7 +1,9 @@
+import json
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from ..models.database import get_db, ChallengeModel, TestCaseModel, AttemptModel
+from sqlalchemy import func, select
+from ..models.database import get_db, ChallengeModel, TestCaseModel, AttemptModel, DeletedCurriculumChallenge
 from ..schemas.challenge import (
     ChallengeListItem,
     ChallengeResponse,
@@ -28,24 +30,29 @@ def list_challenges(
     search: Optional[str] = Query(None),
     db: Session = Depends(get_db),
 ):
-    query = db.query(ChallengeModel).filter(ChallengeModel.is_approved == True)
+    counts = select(TestCaseModel.challenge_id, func.count(TestCaseModel.id).label("count")).group_by(TestCaseModel.challenge_id).subquery()
+    query = db.query(
+        ChallengeModel.id, ChallengeModel.title, ChallengeModel.description,
+        ChallengeModel.difficulty, ChallengeModel.topics_json, ChallengeModel.mode,
+        ChallengeModel.estimated_minutes, ChallengeModel.is_approved,
+        func.coalesce(counts.c.count, 0).label("tests_count"),
+    ).outerjoin(counts, counts.c.challenge_id == ChallengeModel.id).filter(ChallengeModel.is_approved == True)
 
     if difficulty:
         query = query.filter(ChallengeModel.difficulty == difficulty.lower())
     if mode:
         query = query.filter(ChallengeModel.mode == mode.lower())
-
     challenges = query.all()
-
-    # Get solved challenge IDs from attempts
-    solved_ids = {
-        att.challenge_id
-        for att in db.query(AttemptModel).filter(AttemptModel.status == "passed").all()
-    }
+    solved_ids = set(db.execute(
+        select(AttemptModel.challenge_id).where(AttemptModel.status == "passed").distinct()
+    ).scalars())
 
     results = []
     for ch in challenges:
-        topics = ch.topics
+        try:
+            topics = json.loads(ch.topics_json)
+        except (TypeError, ValueError):
+            topics = []
         # Topic filter
         if topic and topic.lower() not in [t.lower() for t in topics]:
             continue
@@ -66,7 +73,7 @@ def list_challenges(
                 estimated_minutes=ch.estimated_minutes,
                 is_approved=ch.is_approved,
                 is_solved=ch.id in solved_ids,
-                tests_count=len(ch.test_cases),
+                tests_count=ch.tests_count,
             )
         )
 
@@ -176,6 +183,11 @@ def create_challenge(payload: ChallengeCreate, db: Session = Depends(get_db)):
 
 @router.post("/generate", response_model=ChallengeResponse)
 async def generate_challenge(request: GenerateChallengeRequest, db: Session = Depends(get_db)):
+    # An explicit blueprint must exist; never silently replace an invalid ID.
+    if request.blueprint_id and not find_matching_curriculum_challenge(
+        request.topic, request.category, request.blueprint_id
+    ):
+        raise HTTPException(status_code=422, detail="Unknown curriculum blueprint.")
     try:
         raw_challenge = await LLMService.generate_challenge_prompt(
             topic=request.topic,
@@ -184,6 +196,7 @@ async def generate_challenge(request: GenerateChallengeRequest, db: Session = De
             learning_objective=request.learning_objective,
             custom_prompt=request.custom_prompt,
             category=request.category,
+            blueprint_id=request.blueprint_id,
         )
     except Exception:
         raise HTTPException(
@@ -195,7 +208,7 @@ async def generate_challenge(request: GenerateChallengeRequest, db: Session = De
     is_valid, errors, validated_data = ChallengeValidator.validate_challenge_payload(raw_challenge)
     if not is_valid:
         print("[API] Generated challenge failed validation. Trying a curriculum fallback.")
-        base = find_matching_curriculum_challenge(request.topic, request.category)
+        base = find_matching_curriculum_challenge(request.topic, request.category, request.blueprint_id)
         if base:
             fallback_raw = adapt_curriculum_challenge(base, request.topic, request.difficulty, request.mode, request.learning_objective)
         else:
@@ -266,6 +279,13 @@ def delete_challenge(challenge_id: str, db: Session = Depends(get_db)):
     if not ch:
         raise HTTPException(status_code=404, detail=f"Challenge '{challenge_id}' not found")
     
+    # Persist built-in deletion across curriculum syncs. Custom IDs are harmless
+    # but do not need tombstones.
+    from ..services.llm_service import get_curriculum_challenges
+    from ..seed_data import SEED_CHALLENGES
+    if any(item["id"] == challenge_id for item in get_curriculum_challenges() + SEED_CHALLENGES):
+        if not db.get(DeletedCurriculumChallenge, challenge_id):
+            db.add(DeletedCurriculumChallenge(challenge_id=challenge_id))
     db.delete(ch)
     db.commit()
     return {"status": "success", "message": f"Challenge '{challenge_id}' deleted successfully", "id": challenge_id}
