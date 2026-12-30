@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import {
   RotateCw,
   Smartphone,
@@ -6,15 +6,14 @@ import {
   Monitor,
   Terminal,
   Eye,
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
 } from 'lucide-react';
 import { TestCase, SubmissionResultItem } from '../types';
+import { createPreviewNonce, livePreviewBridge } from '../services/livePreviewBridge';
+import { previewPolicy, insertPreviewStyles, insertPreviewScript } from '../services/previewDocument';
 import { useTheme } from '../context/ThemeContext';
 
 export interface LivePreviewHandle {
-  runTests: (tests: TestCase[]) => Promise<SubmissionResultItem[]>;
+  runTests: (tests: TestCase[]) => Promise<SubmissionResultItem[] | undefined>;
 }
 
 interface LivePreviewProps {
@@ -33,163 +32,118 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(
     const [logs, setLogs] = useState<Array<{ type: 'log' | 'warn' | 'error'; text: string; time: string }>>([]);
     const [showConsole, setShowConsole] = useState(false);
 
-    // Build complete isolated document
-    const generatePreviewDoc = () => {
+    const preview = useRef<{ nonce: string; ready: boolean } | null>(null);
+    const pending = useRef<{
+      nonce: string;
+      tests: TestCase[];
+      send: () => void;
+      finish: (results?: SubmissionResultItem[]) => void;
+    } | null>(null);
+
+    const generatePreviewDoc = (documentNonce: string) => {
       return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    /* Reset & user styles */
-    ${css}
-  </style>
+  ${previewPolicy(true)}
+  ${insertPreviewStyles(css)}
   <script>
-    // Intercept console messages and relay to parent
-    (function() {
-      const origLog = console.log;
-      const origWarn = console.warn;
-      const origError = console.error;
-
-      function relay(type, args) {
-        try {
-          const text = Array.from(args).map(a => {
-            if (typeof a === 'object') {
-              try { return JSON.stringify(a); } catch(e) { return String(a); }
-            }
-            return String(a);
-          }).join(' ');
-          window.parent.postMessage({ type: 'CONSOLE_LOG', level: type, text }, '*');
-        } catch(e) {}
-      }
-
-      console.log = function(...args) { relay('log', args); origLog.apply(console, args); };
-      console.warn = function(...args) { relay('warn', args); origWarn.apply(console, args); };
-      console.error = function(...args) { relay('error', args); origError.apply(console, args); };
-
-      window.addEventListener('error', function(event) {
-        relay('error', [event.message + ' at line ' + event.lineno]);
-      });
-    })();
+    ${livePreviewBridge(window.location.origin, documentNonce)}
   </script>
 </head>
 <body>
   ${html}
 
-  <script>
-    try {
-      ${javascript}
-    } catch(err) {
-      console.error('Runtime script error: ' + err.message);
-    }
-  </script>
+  ${insertPreviewScript(javascript)}
 </body>
 </html>`;
     };
 
-    // Update iframe content and wait until the latest document loads
-const refreshIframe = (): Promise<void> => {
-  return new Promise((resolve) => {
-    const iframe = iframeRef.current;
-
-    if (!iframe) {
-      resolve();
-      return;
-    }
-
-    const handleLoad = () => {
-      iframe.removeEventListener('load', handleLoad);
-      resolve();
+    const refreshIframe = () => {
+      pending.current?.finish();
+      const iframe = iframeRef.current;
+      if (!iframe) return;
+      const nonce = createPreviewNonce();
+      preview.current = { nonce, ready: false };
+      iframe.srcdoc = generatePreviewDoc(nonce);
     };
 
-    iframe.addEventListener('load', handleLoad);
-    iframe.srcdoc = generatePreviewDoc();
-  });
-};
     useEffect(() => {
-      refreshIframe();
-    }, [runTrigger]);
+      const handleMessage = (event: MessageEvent) => {
+        const iframeWindow = iframeRef.current?.contentWindow;
+        const currentPreview = preview.current;
+        if (!iframeWindow || event.source !== iframeWindow || event.origin !== 'null' || !currentPreview) return;
+        const message = event.data;
+        if (message?.documentNonce !== currentPreview.nonce) return;
 
-    // Handle incoming messages from iframe
-    useEffect(() => {
-      const handleMessage = (e: MessageEvent) => {
-        if (e.data && e.data.type === 'CONSOLE_LOG') {
-          const now = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          setLogs((prev) => [
-            ...prev.slice(-40),
-            { type: e.data.level, text: e.data.text, time: now },
-          ]);
+        if (message.type === 'PREVIEW_READY') {
+          if (currentPreview.ready) return;
+          currentPreview.ready = true;
+          pending.current?.send();
+        } else if (message.type === 'CONSOLE_LOG') {
+          const { level, text } = message;
+          if ((level !== 'log' && level !== 'warn' && level !== 'error') || typeof text !== 'string') return;
+          const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setLogs((previous) => [...previous.slice(-40), { type: level, text: text.slice(0, 8192), time }]);
+        } else if (message.type === 'TEST_RESULTS') {
+          const run = pending.current;
+          const results: unknown = message.results;
+          if (
+            !run || message.nonce !== run.nonce ||
+            !Array.isArray(results) || results.length !== run.tests.length ||
+            !results.every((result) => typeof result?.passed === 'boolean' && typeof result.message === 'string')
+          ) return;
+
+          run.finish(run.tests.map((test, index) => ({
+            test_id: test.test_id,
+            description: test.description,
+            passed: results[index].passed,
+            message: results[index].message.slice(0, 2048),
+          })));
         }
       };
 
       window.addEventListener('message', handleMessage);
-      return () => window.removeEventListener('message', handleMessage);
+      return () => {
+        window.removeEventListener('message', handleMessage);
+        pending.current?.finish();
+        preview.current = null;
+      };
     }, []);
 
-    // Expose test runner to parent
+    useEffect(() => {
+      refreshIframe();
+      // Running the preview is explicit so typing does not replace the frame.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [runTrigger]);
+
     useImperativeHandle(ref, () => ({
-      async runTests(tests: TestCase[]): Promise<SubmissionResultItem[]> {
-        const iframe = iframeRef.current;
-        if (!iframe || !iframe.contentWindow) {
-          return [];
-        }
-       await refreshIframe();
-        let win: any;
-        let doc: any;
-        try {
-          win = iframe.contentWindow;
-          doc = win.document;
-          if (!doc) return [];
-        } catch (err: any) {
-          console.warn('Sandbox iframe document access notice:', err);
-          return [];
-        }
+      runTests(tests: TestCase[]): Promise<SubmissionResultItem[] | undefined> {
+        if (!tests.length) return Promise.resolve([]);
+        const target = iframeRef.current?.contentWindow;
+        if (!target) return Promise.resolve(undefined);
+        // Always test a fresh document, even if the user interacted without editing.
+        refreshIframe();
+        const currentPreview = preview.current;
+        if (!currentPreview) return Promise.resolve(undefined);
+        pending.current?.finish();
 
-        const results: SubmissionResultItem[] = [];
-
-        for (const test of tests) {
-          try {
-            let passed = false;
-            let msg = 'Test assertion verified';
-
-            if (test.assertion_code) {
-              // Execute assertion code within the iframe window context
-              const evalFn = new (win as any).Function(
-                'document',
-                'window',
-                `try { return Boolean(${test.assertion_code}); } catch(e) { return { error: e.message }; }`
-              );
-              const res = evalFn(doc, win);
-              if (res && res.error) {
-                passed = false;
-                msg = `Assertion threw exception: ${res.error}`;
-              } else {
-                passed = Boolean(res);
-                if (!passed) msg = 'Assertion returned false';
-              }
-            } else if (test.selector) {
-              const el = doc.querySelector(test.selector);
-              passed = Boolean(el);
-              if (!passed) msg = `Element '${test.selector}' not found in DOM`;
-            }
-
-            results.push({
-              test_id: test.test_id,
-              description: test.description,
-              passed,
-              message: msg,
-            });
-          } catch (err: any) {
-            results.push({
-              test_id: test.test_id,
-              description: test.description,
-              passed: false,
-              message: `Execution error: ${err.message}`,
-            });
-          }
-        }
-
-        return results;
+        return new Promise((resolve) => {
+          const nonce = createPreviewNonce();
+          const timeout = window.setTimeout(() => finish(), 4000);
+          const finish = (results?: SubmissionResultItem[]) => {
+            window.clearTimeout(timeout);
+            pending.current = null;
+            resolve(results);
+          };
+          const send = () => {
+            // An opaque sandbox origin requires "*" for this direction.
+            target.postMessage({ type: 'RUN_TESTS', documentNonce: currentPreview.nonce, nonce, tests }, '*');
+          };
+          pending.current = { nonce, tests, send, finish };
+          if (currentPreview.ready) send();
+        });
       },
     }));
 
@@ -346,7 +300,7 @@ const refreshIframe = (): Promise<void> => {
             <iframe
               ref={iframeRef}
               title="Interactive Code Sandbox"
-              sandbox="allow-scripts allow-same-origin allow-modals"
+              sandbox="allow-scripts allow-modals"
               className="w-full h-full border-0 bg-white"
             />
           </div>

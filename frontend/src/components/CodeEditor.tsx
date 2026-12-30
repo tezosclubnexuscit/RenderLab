@@ -11,7 +11,7 @@ import { marioSound } from '../services/soundService';
 export type EditorTab = 'html' | 'css' | 'javascript';
 
 const LazyEditor = React.lazy(async () => {
-  const monaco = await import('monaco-editor');
+  const monaco = await import('../services/monacoLanguages');
   self.MonacoEnvironment = {
     getWorker(_, language) {
       switch (language) {
@@ -28,8 +28,10 @@ const LazyEditor = React.lazy(async () => {
 });
 
 function Editor(props: React.ComponentProps<typeof MonacoEditor>) {
+  const { theme } = useTheme();
+  const loadingClass = theme === 'light' ? 'bg-white text-slate-600' : 'bg-[#1e1e1e] text-slate-300';
   return (
-    <React.Suspense fallback="Loading editor…">
+    <React.Suspense fallback={<div role="status" className={`h-full flex items-center justify-center text-sm ${loadingClass}`}>Loading editor…</div>}>
       <LazyEditor {...props} />
     </React.Suspense>
   );

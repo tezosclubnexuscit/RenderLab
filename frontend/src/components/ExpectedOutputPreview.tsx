@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Target, RotateCw, Smartphone, Monitor, Sparkles } from 'lucide-react';
 import { StarterCode } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import { insertPreviewScript, insertPreviewStyles, previewPolicy } from '../services/previewDocument';
 
 interface ExpectedOutputPreviewProps {
   solutionCode?: StarterCode;
@@ -34,7 +35,8 @@ export const ExpectedOutputPreview: React.FC<ExpectedOutputPreviewProps> = ({
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
+  ${previewPolicy()}
+  ${insertPreviewStyles(`
     /* Reset & Reference Solution Canvas */
     * { box-sizing: border-box; }
     html, body {
@@ -46,17 +48,17 @@ export const ExpectedOutputPreview: React.FC<ExpectedOutputPreviewProps> = ({
       color: #f8fafc;
     }
     ${css}
-  </style>
+  `)}
 </head>
 <body>
   ${html}
-  <script>
+  ${insertPreviewScript(`
     try {
       ${js}
     } catch(err) {
       console.warn("Expected preview script notice:", err);
     }
-  </script>
+  `)}
 </body>
 </html>`;
   }, [html, css, js]);

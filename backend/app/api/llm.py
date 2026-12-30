@@ -4,6 +4,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+
+from ..request_guard import require_host_action
 from ..models.database import get_db, ChallengeModel
 from ..schemas.challenge import (
     LLMConfigSchema,
@@ -17,6 +19,7 @@ from ..services.llm_service import (
     get_current_llm_config,
     update_current_llm_config,
     LLMService,
+    safe_llm_error,
 )
 from ..services.llm_urls import LLMEndpointError
 
@@ -92,7 +95,7 @@ async def request_ai_hint(payload: AIHintRequest, db: Session = Depends(get_db))
             current_css=payload.code_css,
             current_js=payload.code_js,
             failed_tests=payload.failed_tests,
-            cause=str(e),
+            cause=safe_llm_error(e),
             user_question=payload.user_question,
         )
         return AIHintResponse(
@@ -107,7 +110,7 @@ async def get_local_models(base_url: Optional[str] = "http://localhost:11434"):
     return res
 
 
-@router.post("/llm/pull-model")
+@router.post("/llm/pull-model", dependencies=[Depends(require_host_action)])
 async def pull_local_model(payload: PullModelRequest):
     return StreamingResponse(
         LLMService.pull_model_stream(payload.model, payload.base_url),
@@ -115,7 +118,7 @@ async def pull_local_model(payload: PullModelRequest):
     )
 
 
-@router.post("/llm/start-ollama")
+@router.post("/llm/start-ollama", dependencies=[Depends(require_host_action)])
 async def start_local_ollama():
     # Check if already running
     status = await LLMService.list_local_models("http://localhost:11434")
@@ -129,8 +132,8 @@ async def start_local_ollama():
         try:
             subprocess.Popen([ollama_path, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             started = True
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to start Ollama executable: {str(e)}")
+        except OSError:
+            raise HTTPException(status_code=500, detail="Failed to start the local Ollama executable.") from None
     else:
         # Try generic 'ollama' in PATH
         try:
