@@ -124,12 +124,37 @@ source backend/venv/bin/activate
 pip install -r backend/requirements.txt
 ```
 
+#### Protecting saved LLM API keys
+
+Before saving a cloud or custom provider API key, set `RENDERLAB_LLM_ENCRYPTION_KEY` in the backend process environment. Generate one Fernet key with the backend virtual environment active:
+
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode('ascii'))"
+```
+
+Run this command in a private terminal. Store the result in a secret manager or a protected service environment, separate from the database and source tree. Use the same key across backend restarts and for any restore of that database. Local Ollama installations without saved credentials can run without it.
+
+For an existing database with a saved key, configure the encryption key before starting the updated backend. Startup encrypts legacy values in place and verifies encrypted values. If startup reports a missing or incorrect key, restore the expected environment value and restart. Losing the encryption key makes the stored API credentials unrecoverable. Database backups and snapshots made before migration may contain plaintext credentials, so protect or retire those copies and rotate any credentials that may have been exposed.
+
 ### 3. Frontend Installation
 ```bash
 cd frontend
 npm install
 cd ..
 ```
+
+### Local API access
+
+The backend is intended to listen on loopback. Browser mutations accept the
+built-in loopback origins on ports 5173, 5174, and 8000. For a reverse proxy,
+configure its exact browser-facing origins in the comma-separated
+RENDERLAB_ALLOWED_ORIGINS environment variable before starting the backend.
+
+Native clients share the local machine's trust boundary. The Ollama start and
+model-pull endpoints additionally require the X-RenderLab-Token header with
+value local-action to require a preflight for cross-origin browser callers.
+Add authentication at the deployment boundary before exposing the API to
+untrusted clients.
 
 ### 4. Launch Application
 
@@ -190,3 +215,15 @@ npm run dev
 <p align="center">
   Made with ❤️ for frontend developers worldwide.
 </p>
+
+### Submission trust and CI
+
+RenderLab records browser-reported test results as local practice feedback.
+The API validates test IDs against the challenge and derives totals from the
+stored definitions. The pass flags are client-reported. Trusted grading would
+require a separately isolated server-side browser runner with network access
+disabled and bounded execution resources before accepting results as verified.
+
+The Tests and dependency audits workflow runs backend tests and pip-audit,
+plus frontend regression tests, lint, production build, and npm audit, for changes targeting
+main. npm audit gates on high and critical findings.

@@ -1,6 +1,7 @@
 import re
 import time
 from typing import Dict, Any, Tuple, List
+from pydantic import ValidationError
 from ..schemas.challenge import ChallengeCreate, StarterCode, TestCaseSchema
 
 
@@ -149,6 +150,7 @@ class ChallengeValidator:
         s_html = str(s_code.get("html") or "")
         s_css = str(s_code.get("css") or "")
         s_js = str(s_code.get("javascript") or "")
+        original_starter_code = (s_html, s_css, s_js)
 
         sol_code = normalized.get("solution_code")
         if not isinstance(sol_code, dict):
@@ -207,6 +209,8 @@ class ChallengeValidator:
                 clean_tt = "javascript"
             elif raw_tt in ("event", "interaction"):
                 clean_tt = "event"
+            elif raw_tt == "custom":
+                clean_tt = "custom"
             else:
                 clean_tt = "dom"
 
@@ -275,16 +279,18 @@ class ChallengeValidator:
         normalized["is_approved"] = True
 
         # 8. Security keyword check
-        combined_code = (
-            (normalized["starter_code"]["html"] or "")
-            + (normalized["starter_code"]["css"] or "")
-            + (normalized["starter_code"]["javascript"] or "")
-        )
+        # Scan both stored versions and the starter source before blanking.
+        code_fields = [
+            source
+            for snippet in (normalized["starter_code"], normalized["solution_code"])
+            for source in snippet.values()
+        ]
+        code_fields.extend(original_starter_code)
         for t in normalized["tests"]:
-            combined_code += f" {t.get('assertion_code', '')} {t.get('description', '')}"
+            code_fields.extend((t["assertion_code"], t["description"]))
 
         for kw in cls.DISALLOWED_KEYWORDS:
-            if kw in combined_code:
+            if any(kw in source for source in code_fields):
                 errors.append(f"Forbidden security-sensitive pattern detected in code or tests: '{kw}'")
 
         if errors:
@@ -293,8 +299,8 @@ class ChallengeValidator:
         # 9. Pydantic validation
         try:
             challenge_obj = ChallengeCreate(**normalized)
-        except Exception as e:
-            errors.append(f"Schema validation failed: {str(e)}")
+        except ValidationError:
+            errors.append("Challenge fields did not match the expected schema.")
             return False, errors, normalized
 
         return True, [], challenge_obj.model_dump()
