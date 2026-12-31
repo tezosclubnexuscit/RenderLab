@@ -2,7 +2,7 @@ import uuid
 import time
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload, load_only
 from ..models.database import (
     get_db,
     ChallengeModel,
@@ -113,10 +113,15 @@ def submit_solution(
 @router.get("/attempts", response_model=List[SubmissionResponse])
 def list_attempts(
     challenge_id: Optional[str] = Query(None),
-    limit: int = Query(20, le=100),
+    limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    q = db.query(AttemptModel).order_by(AttemptModel.created_at.desc())
+    q = db.query(AttemptModel).options(
+        load_only(AttemptModel.id, AttemptModel.challenge_id, AttemptModel.status,
+                  AttemptModel.passed_count, AttemptModel.total_count,
+                  AttemptModel.execution_time_ms, AttemptModel.created_at),
+        selectinload(AttemptModel.results),
+    ).order_by(AttemptModel.created_at.desc(), AttemptModel.id.desc())
     if challenge_id:
         q = q.filter(AttemptModel.challenge_id == challenge_id)
     attempts = q.limit(limit).all()

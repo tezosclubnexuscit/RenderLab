@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
-import { Workspace } from './components/Workspace';
+const Workspace = lazy(() => import('./components/Workspace').then(m => ({ default: m.Workspace })));
 import { ChallengeBrowser } from './components/ChallengeBrowser';
-import { ProgressDashboard } from './components/ProgressDashboard';
+const ProgressDashboard = lazy(() => import('./components/ProgressDashboard').then(m => ({ default: m.ProgressDashboard })));
 import { LLMSettingsModal } from './components/LLMSettingsModal';
 import { ChallengeGeneratorModal } from './components/ChallengeGeneratorModal';
 import { LandingPage } from './components/LandingPage';
@@ -26,6 +26,10 @@ export const App: React.FC = () => {
   const [progress, setProgress] = useState<UserProgress | null>(null);
 
   const [initialLoading, setInitialLoading] = useState(true);
+  const [initialError, setInitialError] = useState(false);
+  const [workspaceError, setWorkspaceError] = useState(false);
+  const selectedId = useRef<string | null>(null);
+  const selectionVersion = useRef(0);
   const [challengeLoading, setChallengeLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isGeneratorOpen, setIsGeneratorOpen] = useState(false);
@@ -37,6 +41,7 @@ export const App: React.FC = () => {
 
   const loadInitialData = async () => {
     setInitialLoading(true);
+    setInitialError(false);
     try {
       const [chList, cfg, prog] = await Promise.all([
         api.getChallenges(),
@@ -47,31 +52,43 @@ export const App: React.FC = () => {
       setChallenges(chList);
       if (cfg) setLlmConfig(cfg);
       if (prog) setProgress(prog);
-
-      // Select first challenge
-      if (chList.length > 0) {
-        const fullCh = await api.getChallenge(chList[0].id);
-        setCurrentChallenge(fullCh);
-      }
     } catch (err) {
       console.error('Failed to load initial data:', err);
+      setInitialError(true);
     } finally {
       setInitialLoading(false);
     }
   };
 
   const handleSelectChallenge = async (id: string) => {
+    selectedId.current = id;
+    const version = ++selectionVersion.current;
     setChallengeLoading(true);
+    setWorkspaceError(false);
+    setActiveTab('workspace');
     try {
       const ch = await api.getChallenge(id);
-      setCurrentChallenge(ch);
-      setActiveTab('workspace');
+      if (version === selectionVersion.current) setCurrentChallenge(ch);
     } catch (err) {
-      alert('Could not load challenge');
+      if (version === selectionVersion.current) setWorkspaceError(true);
     } finally {
-      setChallengeLoading(false);
+      if (version === selectionVersion.current) setChallengeLoading(false);
     }
   };
+
+  const handleNavigation = (tab: NavTab) => {
+    setActiveTab(tab);
+    if (tab === 'workspace' && (!currentChallenge || workspaceError) && challenges.length && !challengeLoading) {
+      void handleSelectChallenge(selectedId.current ?? challenges[0].id);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'workspace' && !initialLoading && !initialError && !workspaceError &&
+        !currentChallenge && !challengeLoading && challenges.length) {
+      void handleSelectChallenge(challenges[0].id);
+    }
+  }, [activeTab, initialLoading, initialError, workspaceError, currentChallenge, challengeLoading, challenges]);
 
   const handleChallengeSolved = async () => {
     // Refresh challenges list and progress
@@ -86,6 +103,10 @@ export const App: React.FC = () => {
   };
 
   const handleChallengeGenerated = (newChallenge: Challenge) => {
+    selectionVersion.current++;
+    selectedId.current = newChallenge.id;
+    setWorkspaceError(false);
+    setChallengeLoading(false);
     setCurrentChallenge(newChallenge);
     setActiveTab('workspace');
     // Refresh challenge list in background
@@ -102,6 +123,7 @@ export const App: React.FC = () => {
       setChallenges(chList);
       if (prog) setProgress(prog);
 
+      if (selectedId.current === id) selectedId.current = null;
       if (currentChallenge?.id === id) {
         if (chList.length > 0) {
           const nextCh = await api.getChallenge(chList[0].id);
@@ -132,7 +154,7 @@ export const App: React.FC = () => {
       {/* Top Header */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleNavigation}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenGenerator={() => setIsGeneratorOpen(true)}
         llmConfig={llmConfig}
@@ -141,16 +163,19 @@ export const App: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-h-0">
+        <Suspense fallback={<p className="p-6">Loading workspace...</p>}>
         {initialLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center space-y-3">
             <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
             <p className="text-xs text-slate-400">Loading RenderLab Practice Suite...</p>
           </div>
+        ) : initialError ? (
+          <div role="alert" className="p-6 text-center">Unable to connect to RenderLab API. <button className="underline" onClick={loadInitialData}>Retry</button></div>
         ) : (
           <>
             {activeTab === 'landing' && (
               <LandingPage
-                onStartPracticing={() => setActiveTab('workspace')}
+                onStartPracticing={() => handleNavigation('workspace')}
                 onExploreChallenges={() => setActiveTab('browser')}
                 onOpenGenerator={() => setIsGeneratorOpen(true)}
                 onSelectChallenge={handleSelectChallenge}
@@ -158,7 +183,9 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'workspace' && currentChallenge && (
+            {activeTab === 'workspace' && workspaceError && <div role="alert" className="p-6">Could not load challenge. <button onClick={() => handleNavigation('workspace')} className="underline">Retry</button></div>}
+            {activeTab === 'workspace' && !workspaceError && !currentChallenge && <p className="p-6">{challengeLoading ? 'Loading challenge...' : 'No challenges available.'}</p>}
+            {activeTab === 'workspace' && !workspaceError && currentChallenge && (
               <Workspace
                 challenge={currentChallenge}
                 onChallengeSolved={handleChallengeSolved}
@@ -185,6 +212,7 @@ export const App: React.FC = () => {
             )}
           </>
         )}
+        </Suspense>
       </main>
 
       {/* AI Settings Modal (Dual LLM: Local vs Cloud API Key) */}

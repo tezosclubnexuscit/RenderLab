@@ -60,7 +60,7 @@ class ChallengeModel(Base):
     is_approved = Column(Boolean, default=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-    test_cases = relationship("TestCaseModel", back_populates="challenge", cascade="all, delete-orphan")
+    test_cases = relationship("TestCaseModel", back_populates="challenge", cascade="all, delete-orphan", order_by="TestCaseModel.order_index")
     attempts = relationship("AttemptModel", back_populates="challenge", cascade="all, delete-orphan")
 
     @property
@@ -101,7 +101,7 @@ class TestCaseModel(Base):
     __tablename__ = "test_cases"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    challenge_id = Column(String(100), ForeignKey("challenges.id", ondelete="CASCADE"), nullable=False)
+    challenge_id = Column(String(100), ForeignKey("challenges.id", ondelete="CASCADE"), nullable=False, index=True)
     test_id = Column(String(100), nullable=False)
     description = Column(String(255), nullable=False)
     test_type = Column(String(50), nullable=False, default="dom")  # dom, css, js, event, custom
@@ -118,15 +118,15 @@ class AttemptModel(Base):
     __tablename__ = "attempts"
 
     id = Column(String(50), primary_key=True, index=True)
-    challenge_id = Column(String(100), ForeignKey("challenges.id", ondelete="CASCADE"), nullable=False)
+    challenge_id = Column(String(100), ForeignKey("challenges.id", ondelete="CASCADE"), nullable=False, index=True)
     code_html = Column(Text, nullable=False, default="")
     code_css = Column(Text, nullable=False, default="")
     code_js = Column(Text, nullable=False, default="")
-    status = Column(String(20), nullable=False, default="pending")  # passed, failed, error
+    status = Column(String(20), nullable=False, default="pending", index=True)  # passed, failed, error
     passed_count = Column(Integer, default=0)
     total_count = Column(Integer, default=0)
     execution_time_ms = Column(Float, default=0.0)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
 
     challenge = relationship("ChallengeModel", back_populates="attempts")
     results = relationship("AttemptResultModel", back_populates="attempt", cascade="all, delete-orphan")
@@ -136,13 +136,19 @@ class AttemptResultModel(Base):
     __tablename__ = "attempt_results"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    attempt_id = Column(String(50), ForeignKey("attempts.id", ondelete="CASCADE"), nullable=False)
+    attempt_id = Column(String(50), ForeignKey("attempts.id", ondelete="CASCADE"), nullable=False, index=True)
     test_id = Column(String(100), nullable=False)
     description = Column(String(255), nullable=False)
     passed = Column(Boolean, nullable=False)
     message = Column(Text, nullable=True)
 
     attempt = relationship("AttemptModel", back_populates="results")
+
+
+class DeletedCurriculumChallenge(Base):
+    """Remember explicitly deleted built-in lessons across startup syncs."""
+    __tablename__ = "deleted_curriculum_challenges"
+    challenge_id = Column(String(100), primary_key=True)
 
 
 class LLMSettingModel(Base):
@@ -160,6 +166,10 @@ class LLMSettingModel(Base):
 
 def init_db():
     Base.metadata.create_all(bind=engine)
+    # create_all does not add new indexes to existing installations.
+    for model in (TestCaseModel, AttemptModel, AttemptResultModel):
+        for index in model.__table__.indexes:
+            index.create(bind=engine, checkfirst=True)
     migrate_llm_credentials(engine)
 
 
