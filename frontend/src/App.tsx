@@ -188,6 +188,8 @@ export const App: React.FC = () => {
             {activeTab === 'workspace' && !workspaceError && currentChallenge && (
               <Workspace
                 challenge={currentChallenge}
+                challenges={challenges}
+                onSelectChallenge={handleSelectChallenge}
                 onChallengeSolved={handleChallengeSolved}
                 llmConfig={llmConfig}
                 loading={challengeLoading}
