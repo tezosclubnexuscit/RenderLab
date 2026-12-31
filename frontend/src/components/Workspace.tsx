@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   BookOpen,
   CheckSquare,
@@ -8,9 +8,13 @@ import {
   Eye,
   ListChecks,
   Target,
+  List,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import {
   Challenge,
+  ChallengeListItem,
   Difficulty,
   SubmissionResponse,
   SubmissionResultItem,
@@ -21,13 +25,16 @@ import { LivePreview, LivePreviewHandle } from './LivePreview';
 import { TestResults } from './TestResults';
 import { AIHintModal } from './AIHintModal';
 import { ExpectedOutputPreview } from './ExpectedOutputPreview';
-import { getChallengeCategory } from './ChallengeBrowser';
+import { WorkspaceProblemDrawer } from './WorkspaceProblemDrawer';
+import { extractChallengeNumber, getChallengeCategory } from './ChallengeBrowser';
 import { api } from '../services/api';
 import { marioSound } from '../services/soundService';
 import { useTheme } from '../context/ThemeContext';
 
 interface WorkspaceProps {
   challenge: Challenge;
+  challenges: ChallengeListItem[];
+  onSelectChallenge: (id: string) => void;
   onChallengeSolved: () => void | Promise<void>;
   llmConfig: LLMConfig | null;
   /** When true, shows a subtle loading overlay while the new challenge is fetching */
@@ -36,6 +43,8 @@ interface WorkspaceProps {
 
 export const Workspace: React.FC<WorkspaceProps> = ({
   challenge,
+  challenges,
+  onSelectChallenge,
   onChallengeSolved,
   llmConfig,
   loading = false,
@@ -65,6 +74,44 @@ export const Workspace: React.FC<WorkspaceProps> = ({
   // AI Hint Modal
   const [showHintModal, setShowHintModal] = useState(false);
   const [activeFailedTests, setActiveFailedTests] = useState<string[]>([]);
+
+  // In-workspace problem switcher drawer
+  const [isProblemDrawerOpen, setIsProblemDrawerOpen] = useState(false);
+  const problemToggleRef = useRef<HTMLButtonElement>(null);
+
+  const sortedChallenges = useMemo(() => {
+    return [...challenges].sort((a, b) => {
+      const numA = extractChallengeNumber(a.title);
+      const numB = extractChallengeNumber(b.title);
+      if (numA !== null && numB !== null) return numA - numB;
+      if (numA !== null) return -1;
+      if (numB !== null) return 1;
+      return a.title.localeCompare(b.title);
+    });
+  }, [challenges]);
+
+  const currentIndex = useMemo(
+    () => sortedChallenges.findIndex((c) => c.id === challenge.id),
+    [sortedChallenges, challenge.id],
+  );
+  const prevChallenge = currentIndex > 0 ? sortedChallenges[currentIndex - 1] : null;
+  const nextChallenge =
+    currentIndex >= 0 && currentIndex < sortedChallenges.length - 1
+      ? sortedChallenges[currentIndex + 1]
+      : null;
+
+  const handleCloseProblemDrawer = useCallback((restoreFocus = false) => {
+    setIsProblemDrawerOpen(false);
+    if (restoreFocus) {
+      problemToggleRef.current?.focus();
+    }
+  }, []);
+
+  const handleStepChallenge = (target: ChallengeListItem | null) => {
+    if (!target || loading) return;
+    marioSound.playPipe();
+    onSelectChallenge(target.id);
+  };
 
   // Reset when challenge changes
   useEffect(() => {
@@ -235,6 +282,24 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     ? 'bg-[#1c0a0a] text-amber-200 border-[#d82800] hover:text-amber-100'
     : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white';
 
+  const switcherBtnClass = isLight
+    ? 'bg-white text-slate-900 border-black hover:bg-slate-200'
+    : isUnderground
+    ? 'bg-[#12182b] text-slate-100 border-[#2038ec] hover:bg-[#1a2240]'
+    : isCastle
+    ? 'bg-[#1c0a0a] text-amber-100 border-[#d82800] hover:bg-[#2c1212]'
+    : isDark
+    ? 'bg-slate-900 text-slate-100 border-slate-600 hover:bg-slate-800'
+    : 'bg-slate-900 text-white border-white/80 hover:bg-slate-800';
+
+  const switcherFocusClass = isLight
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0050d0] focus-visible:ring-offset-1'
+    : isUnderground
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5c94fc] focus-visible:ring-offset-1 focus-visible:ring-offset-[#050710]'
+    : isCastle
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcd800] focus-visible:ring-offset-1 focus-visible:ring-offset-[#080202]'
+    : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcd800] focus-visible:ring-offset-1 focus-visible:ring-offset-black';
+
   return (
     <div className={`md:h-[calc(100vh-4rem)] flex flex-col md:flex-row md:overflow-hidden relative ${workspaceRootBg}`}>
       {/* Subtle overlay when switching challenges */}
@@ -251,6 +316,66 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       <div className={`w-full md:w-[32%] lg:w-[28%] flex flex-col md:h-full shrink-0 ${leftPanelClass}`}>
         {/* Challenge Header */}
         <div className={`p-3 space-y-2 ${leftHeaderClass}`}>
+          {/* In-Workspace Problem Switcher Bar */}
+          {sortedChallenges.length > 0 && (
+            <div
+              className={`flex items-center justify-between gap-2 pb-2 border-b-2 ${
+                isUnderground
+                  ? 'border-[#2038ec]/50'
+                  : isCastle
+                  ? 'border-[#d82800]/50'
+                  : isDark
+                  ? 'border-slate-700'
+                  : isLight
+                  ? 'border-slate-300'
+                  : 'border-slate-700'
+              }`}
+            >
+              <button
+                ref={problemToggleRef}
+                type="button"
+                aria-expanded={isProblemDrawerOpen}
+                aria-controls="workspace-problem-drawer"
+                onClick={() => {
+                  marioSound.playPipe();
+                  setIsProblemDrawerOpen((prev) => !prev);
+                }}
+                className={`mario-btn px-2 py-1 text-[9px] font-arcade flex items-center gap-1.5 min-w-0 cursor-pointer ${switcherFocusClass} ${switcherBtnClass}`}
+                title="Open Stage List to switch problems"
+              >
+                <List className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {currentIndex >= 0
+                    ? `STAGES (${currentIndex + 1}/${sortedChallenges.length})`
+                    : `STAGES (${sortedChallenges.length})`}
+                </span>
+              </button>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  disabled={!prevChallenge || loading}
+                  onClick={() => handleStepChallenge(prevChallenge)}
+                  aria-label="Previous problem"
+                  title={prevChallenge ? `Previous: ${prevChallenge.title}` : 'No previous problem'}
+                  className={`mario-btn p-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none ${switcherFocusClass} ${switcherBtnClass}`}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!nextChallenge || loading}
+                  onClick={() => handleStepChallenge(nextChallenge)}
+                  aria-label="Next problem"
+                  title={nextChallenge ? `Next: ${nextChallenge.title}` : 'No next problem'}
+                  className={`mario-btn p-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none ${switcherFocusClass} ${switcherBtnClass}`}
+                >
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
             {/* Category badge */}
             <span className="text-[9px] font-arcade px-2 py-0.5 bg-[#0050d0] text-white border border-white">
@@ -667,6 +792,15 @@ export const Workspace: React.FC<WorkspaceProps> = ({
           </div>
         </div>
       </div>
+
+      {/* In-Workspace Problem Switcher Drawer */}
+      <WorkspaceProblemDrawer
+        isOpen={isProblemDrawerOpen}
+        onClose={handleCloseProblemDrawer}
+        challenges={sortedChallenges}
+        currentChallengeId={challenge.id}
+        onSelectChallenge={onSelectChallenge}
+      />
 
       {/* AI Hint Drawer / Modal */}
       <AIHintModal
