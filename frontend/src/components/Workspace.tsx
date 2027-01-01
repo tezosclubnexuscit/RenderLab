@@ -115,20 +115,30 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
   // Reset when challenge changes
   useEffect(() => {
+    let cancelled = false;
     setHtml(challenge.starter_code.html || '');
     setCss(challenge.starter_code.css || '');
     setJavascript(challenge.starter_code.javascript || '');
     setLastSubmission(null);
+    setAttempts([]);
+    setShowHintModal(false);
+    setActiveFailedTests([]);
     setRunTrigger((prev) => prev + 1);
-    loadHistory();
-  }, [challenge.id]);
 
-  const loadHistory = async () => {
-    try {
-      const past = await api.getAttempts(challenge.id);
-      setAttempts(past);
-    } catch (e) {}
-  };
+    const loadHistory = async () => {
+      try {
+        const past = await api.getAttempts(challenge.id);
+        if (!cancelled) {
+          setAttempts(past);
+        }
+      } catch (e) {}
+    };
+
+    void loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [challenge.id]);
 
   const handleCodeChange = (tab: EditorTab, value: string) => {
     if (tab === 'html') setHtml(value);

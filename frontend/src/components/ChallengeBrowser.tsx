@@ -441,6 +441,7 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
             <option value="fill_blanks">Fill in Blanks</option>
             <option value="fix_broken">Fix Bugs</option>
             <option value="build_component">Build Component</option>
+            <option value="recreate_page">Recreate Design</option>
           </select>
 
           {/* Topic Filter */}
@@ -647,6 +648,23 @@ export const ChallengeBrowser: React.FC<ChallengeBrowserProps> = ({
                   <span className={`font-arcade text-[9px] px-1.5 py-0.5 border ${badge.cls}`}>
                     {badge.text}
                   </span>
+                  {onDeleteChallenge && (
+                    <button
+                      type="button"
+                      aria-label={`Delete level ${c.title}`}
+                      title={`Delete level "${c.title}"`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        marioSound.playBlockBump();
+                        if (window.confirm(`Delete level "${c.title}"?`)) {
+                          onDeleteChallenge(c.id);
+                        }
+                      }}
+                      className="p-1 hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                   <button className="mario-btn mario-btn-yellow px-2.5 py-1 text-[9px] font-arcade text-black">
                     {c.is_solved ? 'RETRY' : 'PLAY'}
                   </button>
